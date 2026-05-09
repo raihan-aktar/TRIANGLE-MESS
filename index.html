@@ -3,20 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1c1c1c">
+    <meta name="theme-color" content="#0f0f0f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Page Trotter Academy - Excellence in Learning</title>
+    <title>Triangle Mess</title>
     
-    <!-- Google Fonts for Ray Aesthetic (Calligraphic Serif + Old Style Body) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -34,37 +35,43 @@
                         mustard: '#d4ac0d',
                         bengalblue: '#1f3a5e',
                         forest: '#2e4a3d',
-                        darkpaper: '#2a2a2a',
+                        darkpaper: '#1a1a1a',
                         darkink: '#e6dfd3'
                     }
                 }
             }
         }
     </script>
-    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <style>
-        /* Custom scrollbar */
+        /* Force bazar date column to stay tiny on mobile */
+        #bazar-list td:first-child, #bazar-list th:first-child {
+            max-width: 1.6rem;
+            min-width: 0;
+            width: 1.6rem;
+        }
+
+        /* Custom scrollbar for tables */
         .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #e5e0d8; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1a1a1a; }
-        .dark .custom-scrollbar::-webkit-scrollbar-track { background: #333; }
+        
+        .dark .custom-scrollbar::-webkit-scrollbar-track { background: #222; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #e6dfd3; }
 
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .view-section.active { display: block; }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Background Text Marquee */
-        @keyframes scroll-left {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .animate-scroll {
-            animation: scroll-left 160s linear infinite;
-        }
-
-        * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+        * { -webkit-tap-highlight-color: transparent; }
 
         /* --- Satyajit Ray Art Style Overrides --- */
         body {
@@ -88,674 +95,1323 @@
             transform: translate(2px, 2px);
             box-shadow: 2px 2px 0 #1a1a1a;
         }
+        
+        .ray-input {
+            background: #fcf9f2;
+            border: 2px solid #1a1a1a;
+            border-radius: 2px;
+            font-family: 'Lora', serif;
+        }
+        .ray-input:focus {
+            outline: none;
+            box-shadow: 3px 3px 0 #c0392b;
+            border-color: #c0392b;
+        }
 
         .ray-border-b { border-bottom: 2px solid #1a1a1a; }
         .ray-border { border: 2px solid #1a1a1a; }
 
-        /* --- Dark Mode Overrides --- */
+        /* ============================================================
+           DARK MODE — Complete Makeover
+           ============================================================ */
         .dark body {
-            background-color: #1c1c1c;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
-            color: #e6dfd3;
+            background-color: #111827;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+            color: #e8e0d0;
         }
-        .dark .ray-card, .dark .bg-paper { 
-            background-color: #2a2a2a !important; 
-            border-color: #e6dfd3 !important; 
-            box-shadow: 4px 4px 0 #e6dfd3 !important; 
+
+        /* Cards */
+        .dark .ray-card {
+            background-color: #1e2535 !important;
+            border-color: #2e3f5c !important;
+            box-shadow: 4px 4px 0 #2e3f5c !important;
         }
         .dark .ray-card:active {
-            box-shadow: 2px 2px 0 #e6dfd3 !important; 
+            box-shadow: 2px 2px 0 #2e3f5c !important;
         }
-        .dark .ray-border-b, .dark .ray-border, .dark .border-ink { border-color: #e6dfd3 !important; }
-        .dark .bg-ink { background-color: #e6dfd3 !important; color: #1a1a1a !important; }
-        .dark .text-ink { color: #e6dfd3 !important; }
-        .dark .text-bengalblue { color: #8cb4e0 !important; }
-        .dark .text-terracotta { color: #e76f51 !important; }
-        .dark .bg-parchment { background-color: #1c1c1c !important; }
+
+        /* Inputs */
+        .dark .ray-input {
+            background-color: #162032 !important;
+            border-color: #2e3f5c !important;
+            box-shadow: none !important;
+            color: #e8e0d0 !important;
+        }
+        .dark .ray-input:focus {
+            border-color: #d4a843 !important;
+            box-shadow: 3px 3px 0 #d4a843 !important;
+        }
+
+        /* Borders */
+        .dark .ray-border-b, .dark .ray-border { border-color: #2e3f5c !important; }
+        .dark .border-ink { border-color: #2e3f5c !important; }
+        .dark .divide-ink > :not([hidden]) ~ :not([hidden]) { border-color: #2e3f5c !important; }
+        .dark .divide-blue-50 > :not([hidden]) ~ :not([hidden]),
+        .dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) { border-color: #1e2535 !important; }
+
+        /* Header & footer bg-ink elements (inverted in light) */
+        .dark .bg-ink { background-color: #d4a843 !important; color: #111827 !important; }
+        .dark .text-ink { color: #e8e0d0 !important; }
+
+        /* Bg surfaces */
+        .dark .bg-paper, .dark .bg-white { background-color: #1e2535 !important; }
+        .dark .bg-blue-50, .dark .bg-slate-50, .dark .bg-red-50, .dark .bg-orange-50 { background-color: #1a2232 !important; }
+
+        /* Table / list row alternates */
+        .dark tr.bg-paper, .dark li.bg-paper, .dark .dark\:bg-\[#1a1a1a\] {
+            background-color: #1e2535 !important;
+        }
+
+        /* Text colours */
+        .dark .text-bengalblue, .dark .text-blue-900 { color: #6b9fd4 !important; }
+        .dark .text-terracotta, .dark .text-red-600, .dark .text-red-500 { color: #e07055 !important; }
+        .dark .text-forest { color: #5a9e78 !important; }
+        .dark .text-mustard { color: #d4a843 !important; }
+
+        /* Header: keep dark navy */
+        .dark header { background-color: #0d1421 !important; border-color: #e07055 !important; }
+        .dark header .text-mustard { color: #d4a843 !important; }
+        .dark header .text-parchment { color: #e8e0d0 !important; }
+
+        /* Footer */
+        .dark footer { background-color: #0d1421 !important; border-color: #e07055 !important; color: #e8e0d0 !important; }
+
+        /* Side menu */
+        .dark #side-menu { background-color: #1e2535 !important; border-color: #2e3f5c !important; }
+        .dark #side-menu .bg-mustard { background-color: #d4a843 !important; color: #111827 !important; }
+
+        /* Build animation overlay */
+        .dark #build-animation { background-color: rgba(13,20,33,0.97) !important; }
+
+        /* bg-ink buttons (inverted) */
+        .dark .bg-ink.text-paper { background-color: #d4a843 !important; color: #111827 !important; }
+
+        /* Mustard-tinted rows (today highlight) */
+        .dark .dark\:bg-mustard\/10 { background-color: rgba(212,168,67,0.08) !important; }
+
+        /* Hover states */
+        .dark .dark\:hover\:bg-white\/5:hover { background-color: rgba(255,255,255,0.04) !important; }
+        .dark .dark\:hover\:bg-black\/10:hover { background-color: rgba(0,0,0,0.15) !important; }
+
+        /* Darkink colour variables mapped to new palette */
+        .dark .text-darkink { color: #e8e0d0 !important; }
+        .dark .bg-darkink { background-color: #e8e0d0 !important; }
+        .dark .border-darkink { border-color: #2e3f5c !important; }
+        .dark .dark\:border-darkink { border-color: #2e3f5c !important; }
+        .dark .dark\:text-darkink { color: #e8e0d0 !important; }
+        .dark .dark\:bg-\[#1a1a1a\] { background-color: #1e2535 !important; }
+        .dark .dark\:bg-\[#222\] { background-color: #263045 !important; }
+        .dark .dark\:text-ink { color: #111827 !important; }
+        .dark .dark\:border-darkink\/20 { border-color: rgba(46,63,92,0.6) !important; }
+        .dark .dark\:border-darkink\/10 { border-color: rgba(46,63,92,0.4) !important; }
+        .dark .dark\:bg-darkink\/10 { background-color: rgba(232,224,208,0.06) !important; }
+
+        /* Muted select/login */
+        .dark select.ray-input { background-color: #162032 !important; color: #e8e0d0 !important; }
+
+        /* Green forest accent buttons */
+        .dark .bg-forest { background-color: #1e3a2e !important; }
+        .dark .border-forest { border-color: #5a9e78 !important; }
+
+        /* Bengalblue accent */
+        .dark .bg-bengalblue { background-color: #1a2d45 !important; }
+
+        /* Contacts accent circles in dark */
+        .dark .bg-bengalblue.flex { background-color: #1a2d45 !important; }
+        .dark .bg-terracotta.flex { background-color: #4a2018 !important; }
+        .dark .bg-mustard.flex { background-color: #3d2e00 !important; }
+        .dark .bg-forest.flex { background-color: #1e3a2e !important; }
+
+        /* Scrollbar in dark */
+        .dark .custom-scrollbar::-webkit-scrollbar-track { background: #1e2535; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #2e3f5c; }
         
         .ray-title {
-            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
-        }
-        .dark .ray-title {
-            text-shadow: 2px 2px 0px rgba(255,255,255,0.1);
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.2);
         }
 
         /* --- Tactile Interactive Icons --- */
-        button svg, button i[data-lucide], button i.fas, button i.fab, button i.far,
-        a svg, a i[data-lucide], a i.fas, a i.fab, a i.far,
-        .group svg, .group i[data-lucide], .group i.fas, .group i.fab, .group i.far,
-        .cursor-pointer svg, .cursor-pointer i[data-lucide], .cursor-pointer i.fas, .cursor-pointer i.fab, .cursor-pointer i.far {
+        button svg, button i[data-lucide],
+        a svg, a i[data-lucide],
+        .group svg, .group i[data-lucide],
+        .cursor-pointer svg, .cursor-pointer i[data-lucide] {
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
             transform-origin: center;
         }
 
         @media (hover: hover) {
-            button:hover svg, button:hover i, a:hover svg, a:hover i, .group:hover svg, .group:hover i, .cursor-pointer:hover > svg, .cursor-pointer:hover > i {
-                transform: scale(0.85) translateY(1px);
-                opacity: 0.9;
+            button:hover svg, button:hover i[data-lucide],
+            a:hover svg, a:hover i[data-lucide],
+            .group:hover svg, .group:hover i[data-lucide],
+            .cursor-pointer:hover > svg, .cursor-pointer:hover > i[data-lucide] {
+                transform: scale(0.8) translateY(2px);
+                opacity: 0.85;
             }
         }
 
-        button:active svg, button:active i, a:active svg, a:active i, .group:active svg, .group:active i, .cursor-pointer:active > svg, .cursor-pointer:active > i {
-            transform: scale(0.7) translateY(2px) !important;
-            opacity: 0.7;
+        button:active svg, button:active i[data-lucide],
+        a:active svg, a:active i[data-lucide],
+        .group:active svg, .group:active i[data-lucide],
+        .cursor-pointer:active > svg, .cursor-pointer:active > i[data-lucide] {
+            transform: scale(0.65) translateY(4px) !important;
+            opacity: 0.6;
             transition-duration: 0.1s;
+        }
+
+        /* Sticky Columns for CS Table */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+
+        /* --- Logo Build Animation Modal Styles --- */
+        .start-draw {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: drawTriangleAnim 1.1s ease-in-out forwards;
+        }
+
+        @keyframes drawTriangleAnim {
+            0% { stroke-dashoffset: 100; fill: transparent; stroke-width: 1.5; transform: scale(0.9); opacity: 0; }
+            10% { opacity: 1; }
+            50% { stroke-dashoffset: 0; fill: transparent; stroke-width: 1.5; transform: scale(1); }
+            70% { stroke-dashoffset: 0; fill: currentColor; stroke-width: 0; transform: scale(1.15); }
+            100% { stroke-dashoffset: 0; fill: currentColor; stroke-width: 0; transform: scale(1); }
+        }
+
+        .start-text {
+            animation: textFadeIn 0.5s ease-out 0.5s forwards;
+        }
+
+        @keyframes textFadeIn {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(5px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
         }
     </style>
 </head>
-<body class="font-body selection:bg-terracotta selection:text-paper pb-10" ontouchstart="">
+<body class="font-body pb-24">
 
-    <!-- Header (Cinematic Title Style with Scroll Progress & Literary Marquee) -->
-    <header class="bg-ink text-parchment sticky top-0 z-50 transition-colors dark:bg-darkink dark:text-ink overflow-hidden">
-        
-        <!-- Literary Background Marquee -->
-        <div class="absolute inset-0 overflow-hidden pointer-events-none select-none flex items-center opacity-[0.04] dark:opacity-[0.05] z-0">
-            <div class="whitespace-nowrap font-body italic text-5xl md:text-6xl text-paper dark:text-ink animate-scroll font-bold flex">
-                <span>“To be, or not to be, that is the question.” — Shakespeare • “It was the best of times, it was the worst of times...” — Dickens • “All the world's a stage, and all the men and women merely players.” — Shakespeare • “I wandered lonely as a cloud...” — Wordsworth • “Water, water, everywhere, nor any drop to drink.” — Coleridge • “Two roads diverged in a wood, and I—I took the one less traveled by.” — Frost • “To be, or not to be, that is the question.” — Shakespeare • “It was the best of times, it was the worst of times...” — Dickens • “All the world's a stage, and all the men and women merely players.” — Shakespeare • “I wandered lonely as a cloud...” — Wordsworth • “Water, water, everywhere, nor any drop to drink.” — Coleridge • “Two roads diverged in a wood, and I—I took the one less traveled by.” — Frost • </span>
-                <span>“To be, or not to be, that is the question.” — Shakespeare • “It was the best of times, it was the worst of times...” — Dickens • “All the world's a stage, and all the men and women merely players.” — Shakespeare • “I wandered lonely as a cloud...” — Wordsworth • “Water, water, everywhere, nor any drop to drink.” — Coleridge • “Two roads diverged in a wood, and I—I took the one less traveled by.” — Frost • “To be, or not to be, that is the question.” — Shakespeare • “It was the best of times, it was the worst of times...” — Dickens • “All the world's a stage, and all the men and women merely players.” — Shakespeare • “I wandered lonely as a cloud...” — Wordsworth • “Water, water, everywhere, nor any drop to drink.” — Coleridge • “Two roads diverged in a wood, and I—I took the one less traveled by.” — Frost • </span>
+    <div id="build-animation" class="fixed inset-0 z-[100] flex items-center justify-center bg-parchment/95 dark:bg-[#0f0f0f]/95 backdrop-blur-md opacity-100 transition-opacity duration-500" onclick="closeAnimation()">
+        <div class="text-center relative">
+            <svg width="200" height="200" viewBox="0 0 24 24" class="mx-auto drop-shadow-2xl text-mustard">
+                <path id="draw-path" class="start-draw" d="M12 2L2 22h20L12 2z" fill="transparent" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" pathLength="100" />
+            </svg>
+            <div id="draw-text" class="mt-8 opacity-0 start-text">
+                <h2 class="font-ray text-5xl md:text-6xl font-bold uppercase tracking-widest text-ink dark:text-darkink drop-shadow-md">Triangle</h2>
+                <p class="font-ray text-xl md:text-2xl font-bold uppercase tracking-[0.4em] text-terracotta mt-2">Mess</p>
             </div>
         </div>
+    </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between relative z-10">
-            <div class="flex items-center">
-                <a href="#" class="flex items-center gap-3 cursor-pointer group" onclick="scrollToTop(event)">
-                    <img src="https://i.postimg.cc/xjhPPjR3/Whats-App-Image-2025-12-19-at-10-48-42-AS.jpg" alt="Logo" class="w-10 h-10 border-2 border-parchment dark:border-ink object-cover transform group-hover:-rotate-3 transition-transform">
-                    <div class="flex flex-col">
-                        <h1 class="font-ray text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none ray-title mt-1">Page Trotter</h1>
-                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-mustard font-bold transition-transform group-hover:translate-x-1 duration-300 dark:text-terracotta">Academy</span>
-                    </div>
-                </a>
-            </div>
-            
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center space-x-6">
-                <a href="#home" class="font-ray text-parchment dark:text-ink hover:text-mustard dark:hover:text-terracotta font-bold transition uppercase tracking-widest text-sm">Home</a>
-                <a href="#instructor-section" class="font-ray text-parchment dark:text-ink hover:text-mustard dark:hover:text-terracotta font-bold transition uppercase tracking-widest text-sm">Instructor</a>
-                <a href="#courses" class="font-ray text-parchment dark:text-ink hover:text-mustard dark:hover:text-terracotta font-bold transition uppercase tracking-widest text-sm">Courses</a>
-                <a href="#about" class="font-ray text-parchment dark:text-ink hover:text-mustard dark:hover:text-terracotta font-bold transition uppercase tracking-widest text-sm">About</a>
-                <a href="https://page-tracker.netlify.app/" target="_blank" class="font-ray text-mustard dark:text-terracotta hover:text-parchment dark:hover:text-ink font-bold transition uppercase tracking-widest text-sm flex items-center gap-1.5"><i class="fas fa-mobile-screen-button"></i> Apps by Raihan Sir</a>
-                
-                <div class="flex items-center gap-3 pl-4 border-l-2 border-parchment/20 dark:border-ink/20">
-                    <button onclick="openContactModal()" class="bg-terracotta text-paper border-2 border-transparent hover:border-parchment dark:hover:border-ink px-5 py-2 font-ray font-bold uppercase tracking-widest text-sm transition-all hover:-translate-y-0.5 active:translate-y-0">
-                        Contact
-                    </button>
+    <header class="bg-ink text-parchment border-b-4 border-terracotta sticky top-0 z-20 transition-colors">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="playLogoAnimation()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-mustard">
+                    <path d="M12 2L2 22h20L12 2z" fill="currentColor"/>
+                </svg>
+                <div class="flex flex-col">
+                    <h1 class="font-ray text-xl font-bold tracking-wider uppercase leading-none ray-title mt-1 text-white">Triangle Mess</h1>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-mustard font-bold transition-transform group-hover:translate-x-1 duration-300">Kandarpapur, Garia</span>
                 </div>
             </div>
+            <div class="flex items-center gap-1">
+                <!-- CS Button replacing the old Help button -->
+                <button onclick="showView('cs-login')" class="hover:bg-bengalblue/50 px-2 py-1 rounded-sm border-2 border-parchment/40 transition-colors group font-ray font-bold text-sm uppercase tracking-widest leading-none" title="Convenor Space">CS</button>
 
-            <!-- Mobile Actions -->
-            <div class="flex items-center gap-2 md:hidden">
-                <button onclick="toggleMenu()" class="hover:bg-bengalblue/50 p-2 transition-colors group">
+                <button onclick="showView('home')" class="hover:bg-bengalblue/50 p-2 rounded-sm border-2 border-transparent transition-colors hidden group" id="home-btn">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                </button>
+                <button onclick="toggleMenu()" class="hover:bg-bengalblue/50 p-2 rounded-sm border-2 border-transparent transition-colors group">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
-
-        <!-- Dynamic Scroll Progress Bar -->
-        <div id="scroll-progress" class="absolute bottom-0 left-0 h-[4px] bg-terracotta z-20 transition-[width] duration-75" style="width: 0%;"></div>
     </header>
 
-    <!-- Mobile Side Drawer & Overlay -->
-    <div id="menu-overlay" class="fixed inset-0 bg-ink/80 dark:bg-[#1c1c1c]/90 z-[60] hidden transition-opacity duration-300 opacity-0 backdrop-blur-sm" onclick="toggleMenu()"></div>
-    
-    <div id="side-menu" class="fixed top-0 right-0 h-full w-64 bg-paper ray-border-l z-[70] transform translate-x-full transition-transform duration-300 ease-in-out border-l-2 border-ink flex flex-col">
-        <div class="p-4 ray-border-b flex justify-between items-center bg-mustard text-ink">
+    <div id="menu-overlay" class="fixed inset-0 bg-ink/80 z-40 hidden transition-opacity duration-300 opacity-0 backdrop-blur-sm" onclick="toggleMenu()"></div>
+
+    <div id="side-menu" class="fixed top-0 right-0 h-full w-64 bg-paper ray-border-l z-50 transform translate-x-full transition-transform duration-300 ease-in-out border-l-2 border-ink">
+        <div class="p-4 ray-border-b flex justify-between items-center bg-mustard mt-16 md:mt-0 text-ink">
             <h2 class="font-ray font-bold text-xl uppercase tracking-wide">Menu</h2>
-            <button onclick="toggleMenu()" class="p-1 border-2 border-ink hover:bg-ink hover:text-mustard transition-colors group bg-paper">
+            <button onclick="toggleMenu()" class="p-1 border-2 border-ink hover:bg-ink hover:text-mustard transition-colors group">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
-        <nav class="p-4 flex flex-col gap-3 overflow-y-auto flex-1">
-            <a href="#home" onclick="toggleMenu()" class="flex items-center gap-3 w-full p-2 text-left font-ray font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-ink transition-all text-ink dark:text-darkink group">
-                <i class="fas fa-home w-5 text-bengalblue"></i> Home
-            </a>
-            <a href="#instructor-section" onclick="toggleMenu()" class="flex items-center gap-3 w-full p-2 text-left font-ray font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-ink transition-all text-ink dark:text-darkink group">
-                <i class="fas fa-chalkboard-teacher w-5 text-terracotta"></i> Instructor
-            </a>
-            <a href="#courses" onclick="toggleMenu()" class="flex items-center gap-3 w-full p-2 text-left font-ray font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-ink transition-all text-ink dark:text-darkink group">
-                <i class="fas fa-book-open w-5 text-forest"></i> Courses
-            </a>
-            <a href="#about" onclick="toggleMenu()" class="flex items-center gap-3 w-full p-2 text-left font-ray font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-ink transition-all text-ink dark:text-darkink group">
-                <i class="fas fa-info-circle w-5 text-mustard"></i> About
-            </a>
-            
-            <div class="h-0.5 bg-ink/10 dark:bg-darkink/10 my-2"></div>
-            <p class="font-ray text-[10px] uppercase tracking-widest font-bold text-ink/60 dark:text-darkink/60 px-2 mb-1 mt-1">Apps by Raihan Sir</p>
-            <a href="https://page-tracker.netlify.app/" target="_blank" onclick="toggleMenu()" class="flex items-center gap-3 w-full p-2 text-left font-ray font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-ink transition-all text-ink dark:text-darkink group">
-                <i class="fas fa-mobile-screen-button w-5 text-bengalblue"></i> Page Tracker
-            </a>
-
-            <div class="mt-auto pt-4 border-t-2 border-ink/20 dark:border-darkink/20">
-                <button onclick="toggleMenu(); openContactModal()" class="w-full bg-ink text-paper dark:bg-darkink dark:text-ink font-ray font-bold uppercase tracking-widest py-3 border-2 border-ink hover:-translate-y-1 active:translate-y-0 transition-transform">
-                    Contact Us
-                </button>
+        <nav class="p-4 flex flex-col gap-3 overflow-y-auto">
+            <button onclick="showViewAndCloseMenu('location')" class="flex items-center gap-3 w-full p-2 text-left font-bold border-b-2 border-transparent hover:border-ink transition-all group">
+                <i data-lucide="map-pin" class="w-5 h-5 text-forest"></i> Mess Location
+            </button>
+            <button onclick="showViewAndCloseMenu('essential-numbers')" class="flex items-center gap-3 w-full p-2 text-left font-bold border-b-2 border-transparent hover:border-ink transition-all group">
+                <i data-lucide="phone-call" class="w-5 h-5 text-ink"></i> Essential Numbers
+            </button>
+            <!-- Settings Section -->
+            <div class="mt-2 border-t-2 border-ink/20 pt-3">
+                <p class="font-ray text-[10px] uppercase tracking-widest text-ink/40 mb-2 px-2">Settings</p>
+                <!-- Dark / Light Mode Toggle -->
+                <div class="flex items-center justify-between w-full p-2 font-bold">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="moon" class="w-5 h-5 text-bengalblue" id="menu-theme-icon"></i>
+                        <span id="menu-theme-label">Dark Mode</span>
+                    </div>
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="w-12 h-6 rounded-full border-2 border-ink bg-ink/20 relative transition-colors duration-300 flex items-center">
+                        <span id="theme-toggle-knob" class="absolute left-0.5 w-4 h-4 bg-ink rounded-full transition-transform duration-300"></span>
+                    </button>
+                </div>
+                <!-- Loading Screen Toggle -->
+                <div class="flex items-center justify-between w-full p-2 font-bold">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="play-circle" class="w-5 h-5 text-terracotta"></i>
+                        <span>Loading Screen</span>
+                    </div>
+                    <button onclick="toggleLoadingScreen()" id="loading-toggle-btn" class="w-12 h-6 rounded-full border-2 relative transition-colors duration-300 flex items-center" style="background-color:#2e7d52;border-color:#555;">
+                        <span id="loading-toggle-knob" class="absolute left-0.5 w-4 h-4 rounded-full transition-transform duration-300" style="background-color:#ffffff;"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="mt-auto pt-6 border-t-2 border-ink/10 text-center">
+                <p class="font-ray text-[10px] uppercase tracking-widest text-ink/40 dark:text-white/70">an app developed by</p>
+                <p class="font-ray text-xs font-bold uppercase tracking-widest text-terracotta mt-0.5">Raihan Aktar</p>
             </div>
         </nav>
     </div>
 
-    <!-- Hero Section -->
-    <header id="home" class="relative pt-16 pb-16 md:pt-24 md:pb-20 lg:pt-32 lg:pb-28">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            
-            <div class="mb-4 text-terracotta font-ray font-bold text-2xl drop-shadow-sm"> </div>
-            
-            <div class="inline-flex items-center px-4 py-2 border-2 border-ink bg-paper mb-8 shadow-[2px_2px_0_#1a1a1a]">
-                <span class="text-ink font-ray font-bold uppercase tracking-[0.2em] text-xs sm:text-sm dark:text-darkink">Trot the world of words</span>
-            </div>
-            
-            <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold text-ink dark:text-darkink mb-6 tracking-tight leading-none font-ray ray-title uppercase">
-                Unlock Potential <br class="hidden sm:block">
-                <span class="text-bengalblue dark:text-[#8cb4e0]">at Page Trotter Academy</span>
-            </h1>
-            
-            <p class="mt-4 max-w-2xl mx-auto text-lg sm:text-xl text-ink/80 dark:text-darkink/80 mb-10 sm:mb-12 leading-relaxed italic border-y-2 border-ink/10 dark:border-darkink/10 py-4">
-                "Experience a modern approach to education. Our curated courses are designed to elevate your skills in a rapidly evolving world."
-            </p>
-            
-            <div class="flex flex-col sm:flex-row justify-center gap-4 px-2 sm:px-0">
-                <a href="#instructor-section" class="ray-card w-full sm:w-auto px-8 py-4 bg-terracotta text-paper font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0 dark:text-ink group flex items-center justify-center gap-2">
-                    <i class="fas fa-user-tie"></i> Know Your Instructor
-                </a>
-                <a href="#courses" class="ray-card w-full sm:w-auto px-8 py-4 bg-mustard text-ink font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0 group flex items-center justify-center gap-2">
-                    <i class="fas fa-compass"></i> Explore Courses
-                </a>
-                <button onclick="openContactModal()" class="ray-card w-full sm:w-auto px-8 py-4 bg-bengalblue text-paper font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0 group flex items-center justify-center gap-2">
-                    <i class="fas fa-envelope"></i> Get in Touch
-                </button>
-            </div>
-        </div>
-    </header>
+    <main class="max-w-5xl mx-auto px-3 py-2">
 
-    <!-- Courses Grid Section -->
-    <section id="courses" class="py-16 md:py-24 border-y-4 border-ink dark:border-darkink bg-parchment dark:bg-[#1c1c1c]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b-2 border-ink dark:border-darkink pb-4">
-                <div>
-                    <h2 class="text-terracotta font-ray font-bold tracking-widest uppercase text-xs md:text-sm mb-2">Our Programs</h2>
-                    <p class="text-3xl md:text-5xl font-ray font-bold text-ink dark:text-darkink uppercase tracking-wide">Featured Courses</p>
-                </div>
-                <div class="hidden md:block text-ink dark:text-darkink font-ray font-bold text-xl"><i class="fas fa-book-open"></i></div>
-            </div>
+        <section id="home" class="view-section active">
 
-            <div id="course-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                <!-- Course tiles will be injected here by JavaScript -->
-            </div>
-
-            <div class="mt-12 md:mt-16 text-center">
-                <button onclick="showCatalog()" class="ray-card w-full sm:w-auto inline-flex justify-center items-center px-10 py-4 bg-ink text-paper dark:bg-darkink dark:text-ink font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0 group">
-                    <span>View Complete Catalog</span>
-                    <i class="fas fa-arrow-right ml-3 transform group-hover:translate-x-2 transition-transform"></i>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-16 md:py-24 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            
-            <!-- Part 1: About the Academy -->
-            <div class="mb-20 md:mb-28">
-                <div class="text-center mb-12 border-b-2 border-ink dark:border-darkink pb-4 max-w-2xl mx-auto">
-                    <h2 class="text-forest font-ray font-bold tracking-widest uppercase text-xs md:text-sm">About the Academy</h2>
-                    <p class="mt-2 text-3xl md:text-5xl font-ray font-bold text-ink dark:text-darkink uppercase tracking-wide">Designed for Excellence</p>
-                </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
                 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                    <!-- Feature 1: Mentorship -->
-                    <div class="ray-card p-6 sm:p-8 hover:bg-bengalblue/5 active:bg-bengalblue/5 transition-colors group">
-                        <div class="w-14 h-14 border-2 border-ink bg-bengalblue flex items-center justify-center text-2xl mb-6 text-paper transform group-hover:-rotate-6 group-active:-rotate-6 transition-transform shadow-[2px_2px_0_#1a1a1a]">
-                            <i class="fas fa-chalkboard-user"></i>
-                        </div>
-                        <h3 class="font-ray text-xl font-bold text-ink dark:text-darkink mb-3 uppercase tracking-wide">Expert Mentorship</h3>
-                        <p class="text-ink/80 dark:text-darkink/80 leading-relaxed text-sm font-medium">
-                            Receive personalized guidance under the tutelage of Raihan Aktar, ensuring a tailored approach to mastering complex concepts and achieving academic success.
-                        </p>
+                <button onclick="showView('members')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group">
+                    <div class="w-12 h-12 border-2 border-ink bg-bengalblue text-paper flex items-center justify-center transform group-hover:-rotate-3 transition-transform">
+                        <i data-lucide="users" class="w-6 h-6"></i>
                     </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Member List</h3>
+                </button>
 
-                    <!-- Feature 2: Extensive Coverage -->
-                    <div class="ray-card p-6 sm:p-8 hover:bg-forest/5 active:bg-forest/5 transition-colors group">
-                        <div class="w-14 h-14 border-2 border-ink bg-forest flex items-center justify-center text-2xl mb-6 text-paper transform group-hover:rotate-6 group-active:rotate-6 transition-transform shadow-[2px_2px_0_#1a1a1a]">
-                            <i class="fas fa-list-check"></i>
-                        </div>
-                        <h3 class="font-ray text-xl font-bold text-ink dark:text-darkink mb-3 uppercase tracking-wide">Extensive Coverage</h3>
-                        <p class="text-ink/80 dark:text-darkink/80 leading-relaxed text-sm font-medium">
-                            We provide comprehensive syllabus coverage that leaves no stone unturned, thoroughly preparing students for university curriculums and competitive examinations.
-                        </p>
+                <button onclick="showView('menu')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group">
+                    <div class="w-12 h-12 border-2 border-ink bg-terracotta text-paper flex items-center justify-center transform group-hover:rotate-3 transition-transform">
+                        <i data-lucide="utensils" class="w-6 h-6"></i>
                     </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Weekly Menu</h3>
+                </button>
 
-                    <!-- Feature 3: Material Support -->
-                    <div class="ray-card p-6 sm:p-8 hover:bg-mustard/5 active:bg-mustard/5 transition-colors group">
-                        <div class="w-14 h-14 border-2 border-ink bg-mustard flex items-center justify-center text-2xl mb-6 text-ink transform group-hover:-rotate-6 group-active:-rotate-6 transition-transform shadow-[2px_2px_0_#1a1a1a]">
-                            <i class="fas fa-photo-film"></i>
-                        </div>
-                        <h3 class="font-ray text-xl font-bold text-ink dark:text-darkink mb-3 uppercase tracking-wide">Material Support</h3>
-                        <p class="text-ink/80 dark:text-darkink/80 leading-relaxed text-sm font-medium">
-                            Access a robust library of resources including detailed documents, notes, and multimedia content designed to enhance retention and understanding.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Part 2: Know Your Instructor -->
-            <div id="instructor-section">
-                <div class="text-center mb-10 border-b-2 border-ink dark:border-darkink pb-4 max-w-2xl mx-auto">
-                     <h2 class="text-mustard font-ray font-bold tracking-widest uppercase text-xs md:text-sm">Mentorship</h2>
-                     <p class="mt-2 text-3xl md:text-5xl font-ray font-bold text-ink dark:text-darkink uppercase tracking-wide">Know Your Instructor</p>
-                </div>
-
-                <div class="ray-card p-6 sm:p-8 md:p-12 bg-paper relative overflow-hidden">
-                    <!-- Abstract Background Graphic -->
-                    <div class="absolute right-0 top-0 opacity-5 transform translate-x-1/4 -translate-y-1/4 text-ink pointer-events-none">
-                        <i class="fas fa-quote-right text-[200px]"></i>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row gap-8 md:gap-12 items-center relative z-10">
-                        <!-- Instructor Image -->
-                        <div class="w-full sm:max-w-xs md:max-w-none md:w-1/3 flex-shrink-0">
-                            <div class="cursor-pointer group" onclick="openCvModal()">
-                                <div class="aspect-[3/4] overflow-hidden border-4 border-ink bg-white p-2 shadow-[8px_8px_0_#1a1a1a] relative transition-transform transform group-hover:-translate-y-1">
-                                    <img src="https://i.postimg.cc/NGxq2PYw/Screenshot-2026-03-25-130230.png" alt="Raihan Aktar" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500 relative z-0 border border-ink/10">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Instructor Bio -->
-                        <div class="w-full md:w-2/3 text-center md:text-left">
-                            <h3 class="font-ray text-4xl font-bold text-ink dark:text-darkink mb-1 uppercase tracking-wider">Raihan Aktar</h3>
-                            <p class="font-ray text-terracotta font-bold mb-6 text-sm uppercase tracking-widest border-b-2 border-ink/10 dark:border-darkink/10 pb-4 inline-block md:block">English Educator & Academic Mentor</p>
-                            
-                            <div class="space-y-4 text-ink/90 dark:text-darkink/90 leading-relaxed text-sm md:text-base font-medium text-left">
-                                <p>
-                                    Raihan Aktar is a highly accomplished English Literature scholar with First-Class B.A. and M.A. degrees. A proven academic high-achiever, he was a State Rank Holder in his Secondary Exams and scored 94 in Higher Secondary English. He has consecutively qualified <strong class="font-bold text-ink dark:text-darkink underline decoration-2 decoration-mustard">GATE (2025 & 2026)</strong> and <strong class="font-bold text-ink dark:text-darkink underline decoration-2 decoration-bengalblue">UGC NET (June 2025)</strong>.
-                                </p>
-                                <p>
-                                    Equipped with strong skills in critical textual analysis, communication, and modern educational technology, Raihan ensures an engaging, highly effective learning environment. He has also presented research at international conferences.
-                                </p>
-                                <p>
-                                    His deep subject expertise and structured approach make him exceptionally qualified to guide students toward top-tier academic and competitive exam results.
-                                </p>
-                            </div>
-
-                            <!-- Credentials Tags -->
-                            <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-8">
-                                <span class="border-2 border-ink bg-paper px-4 py-1.5 font-ray text-xs font-bold uppercase tracking-widest shadow-[2px_2px_0_#1a1a1a] dark:text-ink">MA English (1st Class)</span>
-                                <span class="border-2 border-ink bg-bengalblue text-paper px-4 py-1.5 font-ray text-xs font-bold uppercase tracking-widest shadow-[2px_2px_0_#1a1a1a]">UGC NET (2025)</span>
-                                <span class="border-2 border-ink bg-terracotta text-paper px-4 py-1.5 font-ray text-xs font-bold uppercase tracking-widest shadow-[2px_2px_0_#1a1a1a]">GATE (2025 & 2026)</span>
-                                <span class="border-2 border-ink bg-mustard text-ink px-4 py-1.5 font-ray text-xs font-bold uppercase tracking-widest shadow-[2px_2px_0_#1a1a1a]">State Rank Holder</span>
-                            </div>
-
-                            <div class="mt-8 pt-6 border-t-2 border-ink/20 dark:border-darkink/20 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-                                <a href="#courses" class="ray-card inline-flex w-full sm:w-auto justify-center items-center px-8 py-3.5 bg-ink text-paper dark:bg-darkink dark:text-ink font-ray font-bold uppercase tracking-widest hover:-translate-y-1 active:translate-y-0 group">
-                                    Explore Courses <i class="fas fa-arrow-right ml-3 transform group-hover:translate-x-1 transition-transform"></i>
-                                </a>
-                                <button onclick="openCvModal()" class="ray-card inline-flex w-full sm:w-auto justify-center items-center px-8 py-3.5 bg-terracotta text-paper font-ray font-bold uppercase tracking-widest hover:-translate-y-1 active:translate-y-0 group border-2 border-ink shadow-[4px_4px_0_#1a1a1a]">
-                                    Click to view CV <i class="fas fa-arrow-right ml-3 transform group-hover:translate-x-1.5 transition-transform"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer id="contact" class="bg-ink text-parchment border-t-8 border-terracotta relative overflow-hidden dark:bg-darkink dark:text-ink dark:border-ink">
-        
-        <!-- Static Literary Background (replaces old dot pattern) -->
-        <div class="absolute inset-0 overflow-hidden pointer-events-none select-none z-0 flex items-center justify-center opacity-[0.07] dark:opacity-[0.05]">
-            <div class="font-body text-xl md:text-2xl font-bold text-center leading-snug w-[120%] h-[120%] -rotate-2 scale-110 flex items-center justify-center text-paper dark:text-ink">
-                The Odyssey • 1984 • Macbeth • To Kill a Mockingbird • Frankenstein • The Great Gatsby • Jane Eyre • Fahrenheit 451 • Moby-Dick • Hamlet • Brave New World • The Catcher in the Rye • Pride and Prejudice • Lord of the Flies • Wuthering Heights • Animal Farm • Othello • The Color Purple • King Lear • Dracula • A Tale of Two Cities • Invisible Man • Emma • Great Expectations • Sense and Sensibility • Beloved • The Odyssey • 1984 • Macbeth • To Kill a Mockingbird • Frankenstein • The Great Gatsby • Jane Eyre • Fahrenheit 451 • Moby-Dick • Hamlet • Brave New World • The Catcher in the Rye • Pride and Prejudice • Lord of the Flies • Wuthering Heights • Animal Farm • Othello • The Color Purple • King Lear • Dracula • A Tale of Two Cities • Invisible Man • Emma • Great Expectations • Sense and Sensibility • Beloved • The Odyssey • 1984 • Macbeth • To Kill a Mockingbird • Frankenstein • The Great Gatsby • Jane Eyre • Fahrenheit 451 • Moby-Dick • Hamlet • Brave New World • The Catcher in the Rye • Pride and Prejudice • Lord of the Flies • Wuthering Heights • Animal Farm • Othello • The Color Purple • King Lear • Dracula • A Tale of Two Cities • Invisible Man • Emma • Great Expectations • Sense and Sensibility • Beloved •
-            </div>
-        </div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-12">
-                <div class="col-span-1 md:col-span-2">
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-10 h-10 border-2 border-parchment dark:border-ink bg-bengalblue flex items-center justify-center text-paper transform rotate-3">
-                             <i class="fas fa-book text-lg"></i>
-                        </div>
-                        <span class="font-ray font-bold text-2xl uppercase tracking-wider text-paper dark:text-ink">Page Trotter</span>
-                    </div>
-                    <p class="text-sm font-medium italic opacity-80 max-w-sm">
-                        "Dedicated to shaping bright futures through exceptional mentorship and comprehensive education."
-                    </p>
-                </div>
-                
-                <div>
-                    <h4 class="font-ray font-bold uppercase tracking-widest text-mustard dark:text-terracotta border-b-2 border-parchment/20 dark:border-ink/20 pb-2 mb-4">Academy</h4>
-                    <ul class="space-y-3 font-medium text-sm">
-                        <li><a href="#courses" class="hover:text-mustard dark:hover:text-terracotta transition-colors flex items-center gap-2 group"><i class="fas fa-caret-right opacity-0 group-hover:opacity-100 transition-opacity"></i> All Courses</a></li>
-                        <li><a href="#" class="hover:text-mustard dark:hover:text-terracotta transition-colors flex items-center gap-2 group"><i class="fas fa-caret-right opacity-0 group-hover:opacity-100 transition-opacity"></i> Success Stories</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="font-ray font-bold uppercase tracking-widest text-mustard dark:text-terracotta border-b-2 border-parchment/20 dark:border-ink/20 pb-2 mb-4">Contact</h4>
-                    <ul class="space-y-4 font-medium text-sm">
-                        <li class="flex items-start group">
-                            <div class="w-6 h-6 border border-parchment/50 dark:border-ink/50 flex items-center justify-center mr-3 mt-0.5 shrink-0 group-hover:bg-mustard group-hover:text-ink transition-colors">
-                                <i class="fas fa-envelope text-xs"></i>
-                            </div>
-                            <a href="mailto:raihanaktar2018@gmail.com" class="hover:text-mustard dark:hover:text-terracotta transition-colors break-all mt-0.5">raihanaktar2018@gmail.com</a>
-                        </li>
-                        <li class="flex items-start group">
-                            <div class="w-6 h-6 border border-parchment/50 dark:border-ink/50 flex items-center justify-center mr-3 mt-0.5 shrink-0 group-hover:bg-mustard group-hover:text-ink transition-colors">
-                                <i class="fas fa-phone text-xs"></i>
-                            </div>
-                            <a href="tel:+916296596056" class="hover:text-mustard dark:hover:text-terracotta transition-colors mt-0.5">+91 6296596056</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div class="border-t-2 border-parchment/10 dark:border-ink/10 mt-12 pt-6 flex flex-col justify-center items-center text-xs opacity-60 font-ray uppercase tracking-widest text-center">
-                <p>&copy; 2024 Page Trotter Academy. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Catalog Modal -->
-    <div id="catalog-modal" class="fixed inset-0 z-[100] hidden items-center justify-center" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-ink/90 dark:bg-[#1c1c1c]/95 backdrop-blur-md transition-opacity" onclick="closeCatalog()"></div>
-        <div class="relative z-10 w-full max-w-2xl px-4 pointer-events-none flex justify-center">
-            <div class="ray-card bg-paper w-full pointer-events-auto flex flex-col max-h-[85vh]">
-                <div class="bg-mustard px-5 py-4 flex justify-between items-center border-b-2 border-ink">
-                    <h3 class="font-ray text-xl font-bold uppercase tracking-wide text-ink" id="modal-title">Complete Catalog</h3>
-                    <button onclick="closeCatalog()" class="p-1 border-2 border-ink bg-paper hover:bg-ink hover:text-mustard transition-colors group">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 bg-parchment dark:bg-[#2a2a2a]">
-                    <ul id="catalog-list" class="space-y-4">
-                        <!-- List items injected here via JS -->
-                    </ul>
-                </div>
-                <div class="bg-paper px-4 py-4 sm:px-6 border-t-2 border-ink text-right">
-                    <button type="button" class="ray-card bg-ink text-paper dark:bg-darkink dark:text-ink px-6 py-2.5 font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0" onclick="closeCatalog()">
-                        Close
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Contact Info Modal -->
-    <div id="contact-modal" class="fixed inset-0 z-[110] hidden items-center justify-center" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-ink/90 dark:bg-[#1c1c1c]/95 backdrop-blur-md transition-opacity" onclick="closeContactModal()"></div>
-        <div class="relative z-10 w-full max-w-md px-4 pointer-events-none flex justify-center">
-            <div class="ray-card bg-paper w-full pointer-events-auto border-t-8 border-t-bengalblue">
-                <div class="px-5 py-4 flex justify-between items-center border-b-2 border-ink bg-paper">
-                    <h3 class="font-ray text-xl font-bold uppercase tracking-wide text-ink dark:text-darkink">Get in Touch</h3>
-                    <button onclick="closeContactModal()" class="p-1 border-2 border-ink bg-paper hover:bg-bengalblue hover:text-paper transition-colors group dark:text-ink">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="p-6 space-y-5 bg-parchment dark:bg-[#2a2a2a]">
-                    <!-- Email -->
-                    <div class="ray-card bg-paper p-4 flex items-center group hover:border-bengalblue transition-colors">
-                        <div class="w-12 h-12 border-2 border-ink bg-bengalblue flex items-center justify-center text-paper mr-4 flex-shrink-0 transform group-hover:rotate-6 transition-transform">
-                            <i class="fas fa-envelope text-xl"></i>
-                        </div>
-                        <div class="overflow-hidden">
-                            <p class="font-ray text-[10px] sm:text-xs text-ink/70 dark:text-darkink/70 uppercase font-bold tracking-widest mb-1">Email</p>
-                            <a href="mailto:raihanaktar2018@gmail.com" class="font-bold text-ink dark:text-darkink hover:text-bengalblue dark:hover:text-[#8cb4e0] transition-colors text-sm sm:text-base block truncate">raihanaktar2018@gmail.com</a>
-                        </div>
-                    </div>
-                    
-                    <!-- Phone -->
-                    <div class="ray-card bg-paper p-4 flex items-center group hover:border-forest transition-colors">
-                        <div class="w-12 h-12 border-2 border-ink bg-forest flex items-center justify-center text-paper mr-4 flex-shrink-0 transform group-hover:-rotate-6 transition-transform">
-                            <i class="fas fa-phone text-xl"></i>
+                <button onclick="showView('bazar')" class="col-span-2 ray-card bg-mustard p-4 flex flex-row items-center justify-between text-left group overflow-hidden border-2 border-ink">
+                    <div class="flex items-center gap-4 w-full">
+                        <div class="w-12 h-12 border-2 border-ink bg-paper text-ink flex items-center justify-center shrink-0">
+                            <i data-lucide="calendar-days" class="w-6 h-6"></i>
                         </div>
                         <div>
-                            <p class="font-ray text-[10px] sm:text-xs text-ink/70 dark:text-darkink/70 uppercase font-bold tracking-widest mb-1">Phone</p>
-                            <a href="tel:+916296596056" class="font-bold text-ink dark:text-darkink hover:text-forest dark:hover:text-[#a3c9b3] transition-colors text-sm sm:text-base">+91 6296596056</a>
+                            <h3 class="font-ray text-sm md:text-xl font-bold text-ink uppercase tracking-wider leading-tight">Monthly Date Wise<br>Bazar Schedule</h3>
                         </div>
                     </div>
+                    <i data-lucide="arrow-right" class="w-6 h-6 text-ink transform group-hover:translate-x-2 transition-transform shrink-0"></i>
+                </button>
 
-                    <!-- WhatsApp Button -->
-                    <a href="https://wa.me/qr/F5OWSFRZ4ME2K1" target="_blank" class="ray-card mt-6 w-full flex items-center justify-center py-4 bg-[#25D366] text-ink font-ray font-bold uppercase tracking-widest text-sm hover:-translate-y-1 active:translate-y-0 group border-2 border-ink shadow-[4px_4px_0_#1a1a1a]">
-                        <i class="fab fa-whatsapp text-xl mr-3 text-white"></i>
-                        Chat on WhatsApp
-                    </a>
+                <button onclick="showView('mudi')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group">
+                    <div class="w-12 h-12 border-2 border-ink bg-forest text-paper flex items-center justify-center transform group-hover:-rotate-3 transition-transform">
+                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Mudi Bazar</h3>
+                </button>
+
+                <button onclick="showView('deposits')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group">
+                    <div class="w-12 h-12 border-2 border-ink bg-ink text-paper flex items-center justify-center transform group-hover:rotate-3 transition-transform dark:bg-darkink dark:text-ink">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Deposits</h3>
+                </button>
+
+                <button onclick="showView('rice-gas')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group">
+                    <div class="flex relative w-16 h-12 justify-center">
+                        <div class="absolute left-1 w-10 h-10 border-2 border-ink bg-mustard text-ink flex items-center justify-center transform -rotate-6 z-10 group-hover:-rotate-12 transition-transform">
+                            <i data-lucide="wheat" class="w-5 h-5"></i>
+                        </div>
+                        <div class="absolute right-1 w-10 h-10 border-2 border-ink bg-terracotta text-paper flex items-center justify-center transform rotate-6 z-20 group-hover:rotate-12 transition-transform">
+                            <i data-lucide="flame" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Rice, Gas & Wifi</h3>
+                </button>
+
+                <button onclick="showView('notices')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group relative">
+                    <span class="absolute top-2 right-2 flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-terracotta border border-ink"></span>
+                    </span>
+                    <div class="w-12 h-12 border-2 border-ink bg-bengalblue text-paper flex items-center justify-center">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">GB Notices</h3>
+                </button>
+
+                <button onclick="document.getElementById('rules-fines-modal').classList.remove('hidden')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group col-span-1">
+                    <div class="flex relative w-16 h-12 justify-center">
+                        <div class="absolute left-1 w-10 h-10 border-2 border-ink bg-paper text-ink flex items-center justify-center transform -rotate-6 z-10 group-hover:-rotate-12 transition-transform">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                        <div class="absolute right-1 w-10 h-10 border-2 border-ink bg-terracotta text-paper flex items-center justify-center transform rotate-6 z-20 group-hover:rotate-12 transition-transform">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">Rules & Fines</h3>
+                </button>
+
+                <button onclick="showView('upi')" class="ray-card p-5 flex flex-col items-center justify-center text-center gap-3 group col-span-1">
+                    <div class="w-12 h-12 border-2 border-ink bg-forest text-paper flex items-center justify-center transform group-hover:rotate-3 transition-transform">
+                        <i data-lucide="qr-code" class="w-6 h-6 text-paper"></i>
+                    </div>
+                    <h3 class="font-ray text-sm font-bold uppercase tracking-wide">UPI QR for Payment</h3>
+                </button>
+
+                <!-- Rules & Fines choice modal -->
+                <div id="rules-fines-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+                    <div class="ray-card bg-paper p-8 max-w-xs w-full flex flex-col gap-4 border-t-4 border-t-ink dark:bg-[#1e2535]">
+                        <h3 class="font-ray text-xl font-bold uppercase tracking-widest text-center text-ink dark:text-darkink mb-2">Choose Section</h3>
+                        <button onclick="document.getElementById('rules-fines-modal').classList.add('hidden'); showView('rules')" class="ray-card p-4 flex items-center gap-4 group bg-paper hover:-translate-y-0.5 transition-transform dark:bg-[#263045]">
+                            <div class="w-10 h-10 border-2 border-ink bg-paper text-ink flex items-center justify-center shrink-0">
+                                <i data-lucide="book-open" class="w-5 h-5"></i>
+                            </div>
+                            <span class="font-ray font-bold uppercase tracking-wide">Mess Rules</span>
+                        </button>
+                        <button onclick="document.getElementById('rules-fines-modal').classList.add('hidden'); showView('fines')" class="ray-card p-4 flex items-center gap-4 group bg-terracotta text-paper hover:-translate-y-0.5 transition-transform">
+                            <div class="w-10 h-10 border-2 border-paper bg-paper text-terracotta flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            </div>
+                            <span class="font-ray font-bold uppercase tracking-wide">Fines</span>
+                        </button>
+                        <button onclick="document.getElementById('rules-fines-modal').classList.add('hidden')" class="font-ray text-xs uppercase tracking-widest text-ink/50 dark:text-darkink/50 mt-1 hover:text-terracotta transition-colors">Cancel</button>
+                    </div>
+                </div>
+
+            </div>
+            <p class="text-center font-ray text-[10px] uppercase tracking-widest mt-3">an app developed by <span class="text-terracotta font-bold">Raihan Aktar</span></p>
+        </section>
+
+        <!-- CONVENOR SPACE: LOGIN -->
+        <section id="cs-login" class="view-section">
+            <div class="max-w-md mx-auto mt-10 ray-card p-8 bg-paper border-t-8 border-t-mustard dark:bg-[#1e2535]">
+                <div class="flex items-center justify-between mb-8 border-b-2 border-ink pb-4 dark:border-darkink">
+                    <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group dark:bg-[#263045]">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                    </button>
+                </div>
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 mx-auto border-2 border-ink bg-mustard text-ink flex items-center justify-center mb-4 transform rotate-3">
+                        <i data-lucide="lock" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="font-ray text-3xl font-bold uppercase tracking-widest text-ink dark:text-darkink">Convenor Space</h2>
+                    <p class="mt-2 font-bold text-ink/70 dark:text-darkink/70">Enter code to access management portal.</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <input type="password" id="cs-passcode" class="w-full px-4 py-3 ray-input text-center text-2xl tracking-[0.5em] font-bold bg-paper dark:bg-darkink dark:text-ink uppercase" placeholder="•••••">
+                    <p id="cs-login-error" class="hidden text-terracotta text-sm font-bold text-center uppercase tracking-widest">Incorrect Passcode</p>
+                    <button onclick="checkCSLogin()" class="w-full ray-card bg-ink text-paper font-ray font-bold uppercase tracking-widest py-4 hover:-translate-y-1 active:translate-y-0 transition-transform dark:bg-mustard dark:text-ink">
+                        Enter Portal
+                    </button>
                 </div>
             </div>
+        </section>
+
+        <!-- CONVENOR SPACE: DASHBOARD -->
+        <section id="cs-dashboard" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-mustard uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-ink dark:text-darkink"></i> Convenor Space
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button onclick="logoutCS()" class="ray-card px-2 py-1 text-[10px] md:text-xs font-bold flex items-center gap-1 uppercase group text-terracotta border-terracotta hover:bg-terracotta hover:text-paper dark:bg-[#263045]">
+                        <i data-lucide="log-out" class="w-3 h-3 md:w-4 md:h-4"></i> Exit
+                    </button>
+                </div>
+            </div>
+
+            <!-- CS Navigation Tabs -->
+            <div class="flex border-2 border-ink dark:border-darkink mb-6 rounded-sm overflow-hidden font-ray font-bold uppercase tracking-wider text-sm md:text-base">
+                <button id="btn-tab-count" onclick="switchCSTab('count')" class="flex-1 py-3 text-center transition-colors bg-terracotta text-paper border-r-2 border-ink dark:border-darkink">
+                    Meal Count
+                </button>
+                <button id="btn-tab-update" onclick="switchCSTab('update')" class="flex-1 py-3 text-center transition-colors bg-paper text-ink dark:bg-[#1e2535] dark:text-darkink">
+                    Meal Update
+                </button>
+            </div>
+
+            <!-- Meal Count Section -->
+            <div id="cs-tab-count" class="ray-card overflow-hidden bg-paper dark:bg-[#1e2535]">
+                <div class="p-4 border-b-2 border-ink/20 dark:border-darkink/20 flex flex-wrap justify-between items-center gap-2 bg-mustard/10 dark:bg-mustard/5">
+                    <p class="font-ray font-bold uppercase tracking-wide text-ink dark:text-darkink">Month: <span class="text-terracotta">May</span></p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportMealData()" class="ray-card px-3 py-1.5 font-ray font-bold bg-bengalblue text-paper uppercase tracking-widest flex items-center gap-1.5 text-[10px] md:text-xs hover:-translate-y-0.5 active:translate-y-0 transition-transform">
+                            <i data-lucide="download" class="w-3 h-3 md:w-4 md:h-4"></i> Export
+                        </button>
+                        <label class="ray-card px-3 py-1.5 font-ray font-bold bg-forest text-paper uppercase tracking-widest flex items-center gap-1.5 text-[10px] md:text-xs cursor-pointer hover:-translate-y-0.5 active:translate-y-0 transition-transform">
+                            <i data-lucide="upload" class="w-3 h-3 md:w-4 md:h-4"></i> Import
+                            <input type="file" accept=".json" onchange="importMealData(event)" class="hidden">
+                        </label>
+                        <p class="font-ray font-bold uppercase tracking-wide text-ink dark:text-darkink text-xs hidden md:block">Tap D/N to toggle</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar relative">
+                    <table class="w-max text-left border-collapse min-w-full">
+                        <thead class="bg-paper dark:bg-[#1a1a1a]">
+                            <tr class="border-b-2 border-ink dark:border-darkink">
+                                <th rowspan="2" class="py-2 px-3 font-ray font-bold uppercase tracking-wider border-r-2 border-ink dark:border-darkink sticky-col bg-paper dark:bg-[#1a1a1a] shadow-[2px_0_4px_rgba(0,0,0,0.1)] min-w-[120px] z-20">Member</th>
+                                <!-- Days 1 to 31 Headers injected via JS -->
+                                <script>
+                                    const dayNames = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+                                    let currentDayIdx = 3; // Starts with Wednesday
+                                    for(let i=1; i<=31; i++) {
+                                        document.write(`<th colspan="2" class="py-1 px-2 text-center border-r-2 border-ink/40 dark:border-darkink/40 text-xs">${i}<br><span class="text-[8px] md:text-[10px] font-normal opacity-75">${dayNames[currentDayIdx]}</span></th>`);
+                                        currentDayIdx = (currentDayIdx + 1) % 7;
+                                    }
+                                </script>
+                                <th rowspan="2" class="py-2 px-4 text-center font-ray font-bold uppercase tracking-wider border-l-2 border-ink dark:border-darkink text-terracotta bg-mustard/10 dark:bg-mustard/5">Total</th>
+                            </tr>
+                            <tr class="border-b-2 border-ink dark:border-darkink text-[10px] md:text-xs text-ink/70 dark:text-darkink/70 uppercase">
+                                <script>
+                                    for(let i=1; i<=31; i++) {
+                                        document.write(`
+                                            <th class="py-1 px-1.5 text-center border-r border-ink/20 dark:border-darkink/20">D</th>
+                                            <th class="py-1 px-1.5 text-center border-r-2 border-ink/40 dark:border-darkink/40">N</th>
+                                        `);
+                                    }
+                                </script>
+                            </tr>
+                        </thead>
+                        <tbody id="cs-meal-count-tbody" class="divide-y-2 divide-ink/20 dark:divide-darkink/20">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Meal Update Section -->
+            <div id="cs-tab-update" class="hidden ray-card overflow-hidden bg-paper dark:bg-[#1e2535]">
+                <div class="p-4 md:p-6 bg-mustard/10 dark:bg-mustard/5 border-b-2 border-ink/20 dark:border-darkink/20 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+                    <div class="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
+                        <button id="cs-update-slot-toggle" onclick="toggleUpdateSlot()" class="ray-card px-4 py-2 font-bold bg-bengalblue text-paper uppercase tracking-widest transition-colors w-full md:w-auto text-center">
+                            Day Slot
+                        </button>
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <button onclick="copyMealUpdateText()" id="cs-copy-btn" class="ray-card px-4 py-2 font-bold bg-forest text-paper uppercase tracking-widest transition-colors flex-1 md:flex-none flex items-center justify-center gap-2 text-xs">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Copy List
+                            </button>
+                            <button onclick="resetMealUpdate()" class="ray-card px-4 py-2 font-bold bg-terracotta text-paper uppercase tracking-widest transition-colors flex-1 md:flex-none flex items-center justify-center gap-2 text-xs">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="border-2 border-ink dark:border-darkink bg-paper dark:bg-[#1a1a1a] px-5 py-2 flex items-center justify-between w-full md:w-auto gap-3">
+                        <span class="font-ray text-[10px] md:text-xs font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">Total Meals</span>
+                        <span id="cs-update-total" class="font-ray text-2xl font-bold text-terracotta">0</span>
+                    </div>
+                </div>
+                <textarea id="cs-generated-text" class="opacity-0 absolute -left-[9999px] top-0 pointer-events-none" aria-hidden="true"></textarea>
+                <div class="p-4">
+                    <ul id="cs-update-list" class="divide-y border-t border-b border-ink/10 dark:border-darkink/10 dark:divide-darkink/10">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="members" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-bengalblue uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="users" class="w-6 h-6 text-ink dark:text-darkink"></i> Member List
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card overflow-hidden">
+                <ul id="members-list" class="divide-y-2 divide-ink dark:divide-darkink"></ul>
+            </div>
+        </section>
+
+        <section id="bazar" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-xl md:text-2xl font-bold text-bengalblue uppercase tracking-wider flex items-center gap-3 leading-tight">
+                    <i data-lucide="calendar-days" class="w-6 h-6 text-ink shrink-0 dark:text-darkink"></i> Bazar Schedule
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase shrink-0 group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <tbody id="bazar-list" class="divide-y-2 divide-ink dark:divide-darkink"></tbody>
+                    </table>
+                </div>
+                <div class="px-3 py-2 border-t-2 border-ink/20 dark:border-darkink/20 flex flex-wrap gap-x-4 gap-y-1">
+                    <span class="font-ray text-[10px] font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">M = Meat</span>
+                    <span class="font-ray text-[10px] font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">F = Fish</span>
+                    <span class="font-ray text-[10px] font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">E = Egg</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="mudi" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-forest uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-ink dark:text-darkink"></i> Mudi Bazar
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            
+            <div class="ray-card overflow-hidden mb-4">
+                <ul id="mudi-list" class="divide-y-2 divide-ink dark:divide-darkink">
+                </ul>
+            </div>
+        </section>
+
+        <section id="menu" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-terracotta uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="chef-hat" class="w-6 h-6 text-ink dark:text-darkink"></i> Weekly Menu
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <tbody id="menu-list" class="divide-y-2 divide-ink dark:divide-darkink"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="deposits" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-bengalblue uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="wallet" class="w-6 h-6 text-ink dark:text-darkink"></i> Deposits
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            
+            <div class="ray-card overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <tbody id="deposit-list" class="divide-y-2 divide-ink dark:divide-darkink">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="rice-gas" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-mustard uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="package" class="w-6 h-6 text-ink dark:text-darkink"></i> Rice, Gas & Wifi
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            
+            <div class="ray-card overflow-hidden mb-6">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <tbody id="rice-gas-list" class="divide-y-2 divide-ink dark:divide-darkink">
+                            <tr><td class="p-4 italic">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="notices" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-bengalblue uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="bell" class="w-6 h-6 text-ink dark:text-darkink"></i> GB Notices
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div id="notices-container" class="space-y-6">
+                <!-- Fallback populated here if empty -->
+            </div>
+        </section>
+
+        <section id="rules" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="book-open" class="w-6 h-6 text-ink dark:text-darkink"></i> Mess Rules
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card p-6 md:p-8 bg-paper">
+                <div class="text-center mb-8 pb-4 border-b-2 border-ink dark:border-darkink">
+                    <h3 class="font-ray text-3xl font-bold uppercase tracking-widest text-ink dark:text-darkink">Code of Conduct</h3>
+                </div>
+                <ul id="rules-list" class="space-y-6 text-base md:text-lg leading-relaxed">
+                    <!-- Rules populated here -->
+                </ul>
+            </div>
+        </section>
+
+        <section id="fines" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-terracotta uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 text-ink dark:text-darkink"></i> Fines
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            
+            <div class="ray-card overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <tbody id="fines-list" class="divide-y-2 divide-ink dark:divide-darkink">
+                            <tr><td class="p-4 italic">Loading fines...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="upi" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-forest uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="qr-code" class="w-6 h-6 text-ink dark:text-darkink"></i> UPI QR for Payment
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card p-6 md:p-8 bg-paper flex flex-col items-center gap-6">
+                <p class="font-ray text-sm uppercase tracking-widest text-ink/60 dark:text-darkink/60 text-center">Scan to Pay</p>
+                <a href="qr.jpeg" download="Triangle_Mess_UPI_QR.jpeg" class="ray-card px-4 py-2 flex items-center gap-2 font-ray font-bold uppercase tracking-wide text-sm bg-ink text-paper dark:bg-[#1e2535] dark:text-darkink dark:border-darkink">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download QR
+                </a>
+                <div class="border border-ink/20 dark:border-darkink/20 p-1">
+                    <img src="qr.jpeg" alt="UPI QR Code" class="w-56 h-56 md:w-72 md:h-72 object-contain">
+                </div>
+                <div class="text-center mt-2">
+                    <p class="font-ray text-xs uppercase tracking-widest text-ink/50 dark:text-darkink/50 mb-1">UPI ID</p>
+                    <div class="ray-card px-5 py-3 bg-ink text-paper font-ray font-bold text-lg tracking-wider dark:bg-[#1e2535] dark:text-darkink dark:border-darkink">
+                        6296596056-4@ybl
+                    </div>
+                    <button onclick="navigator.clipboard.writeText('6296596056-4@ybl').then(()=>{this.innerHTML='<i data-lucide=\'check\' class=\'w-4 h-4 inline mr-1\'></i>Copied!';lucide.createIcons();setTimeout(()=>{this.innerHTML='<i data-lucide=\'copy\' class=\'w-4 h-4 inline mr-1\'></i>Copy UPI ID';lucide.createIcons();},2000)})" class="ray-card mt-3 px-4 py-2 flex items-center gap-2 mx-auto font-ray font-bold uppercase tracking-wide text-sm bg-paper text-ink dark:bg-[#263045] dark:text-darkink dark:border-darkink">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Copy UPI ID
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Member Login / Selection Section -->
+        <section id="login" class="view-section">
+            <div class="max-w-md mx-auto mt-10 ray-card p-8 bg-paper border-t-8 border-t-bengalblue">
+                <div class="flex items-center justify-between mb-8 border-b-2 border-ink pb-4 dark:border-darkink">
+                    <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                    </button>
+                </div>
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 mx-auto border-2 border-ink bg-bengalblue text-paper flex items-center justify-center mb-4 transform rotate-3">
+                        <i data-lucide="users" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="font-ray text-3xl font-bold uppercase tracking-widest text-ink dark:text-darkink">Who are you?</h2>
+                    <p class="mt-2 font-bold text-ink/70 dark:text-darkink/70">Select your name to view your details.</p>
+                </div>
+                
+                <!-- Dropdown selection list -->
+                <div id="login-selection-list" class="space-y-4">
+                    <select id="member-select" class="w-full px-4 py-3 ray-input text-lg font-bold bg-paper dark:bg-darkink dark:text-ink">
+                        <option value="">-- Choose your name --</option>
+                    </select>
+                    <button onclick="loginFromSelect()" class="w-full ray-card bg-ink text-paper font-ray font-bold uppercase tracking-widest py-4 hover:-translate-y-1 active:translate-y-0 transition-transform dark:bg-[#1a1a1a] dark:text-darkink dark:border-darkink">
+                        View Profile
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Member Personalized Dashboard -->
+        <section id="member-dashboard" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-bengalblue uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="user" class="w-6 h-6 text-ink dark:text-darkink"></i> My Profile
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button onclick="logoutMember()" class="ray-card px-2 py-1 text-[10px] md:text-xs font-bold flex items-center gap-1 uppercase group text-terracotta border-terracotta hover:bg-terracotta hover:text-paper">
+                        <i data-lucide="log-out" class="w-3 h-3 md:w-4 md:h-4"></i> Log Out
+                    </button>
+                </div>
+            </div>
+            
+            <h3 class="font-ray text-3xl font-bold uppercase tracking-widest text-ink dark:text-darkink mb-6 text-center break-words" id="dash-user-name">Name</h3>
+            
+            <!-- Egg Fry Tracker Section -->
+            <div class="ray-card p-6 bg-paper mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 w-full justify-center md:justify-start">
+                    <div class="w-12 h-12 border-2 border-ink bg-mustard flex items-center justify-center rounded-full shrink-0">
+                        <span class="text-2xl">🍳</span>
+                    </div>
+                    <div>
+                        <h4 class="font-ray text-xl font-bold uppercase tracking-wider">Egg Fry Tracker</h4>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 border-2 border-ink px-4 py-2 bg-paper dark:bg-[#1a1a1a]">
+                        <span id="egg-count-display" class="font-ray text-3xl font-bold min-w-[2ch] text-center dark:text-darkink">0</span>
+                        <span class="text-xs font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">Total<br>Eggs</span>
+                    </div>
+                    <div class="border-2 border-ink bg-mustard/20 dark:bg-mustard/10 px-3 py-2 text-center min-w-[70px]">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-ink/60 dark:text-darkink/60">Cost</div>
+                        <div class="font-ray text-xl font-bold text-terracotta">₹<span id="egg-cost-display">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Personal Bazar Dates -->
+                <div class="ray-card p-5 bg-paper">
+                    <h4 class="font-ray text-lg font-bold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-ink/20 pb-2 dark:border-darkink/20">
+                        <i data-lucide="calendar-days" class="w-5 h-5 text-bengalblue"></i> My Bazar Dates
+                    </h4>
+                    <ul id="dash-bazar-list" class="space-y-2"></ul>
+                </div>
+
+                <!-- Personal Mudi Bazar Dates -->
+                <div class="ray-card p-5 bg-paper">
+                    <h4 class="font-ray text-lg font-bold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-ink/20 pb-2 dark:border-darkink/20">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-forest"></i> My Mudi Dates
+                    </h4>
+                    <ul id="dash-mudi-list" class="space-y-2"></ul>
+                </div>
+                
+                <!-- Personal Guest Meals -->
+                <div class="ray-card p-5 bg-paper md:col-span-2">
+                    <h4 class="font-ray text-lg font-bold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-ink/20 pb-2 dark:border-darkink/20">
+                        <i data-lucide="utensils" class="w-5 h-5 text-terracotta"></i> My Guest Meals
+                    </h4>
+                    <ul id="dash-guest-meals-list" class="space-y-2"></ul>
+                </div>
+
+                <!-- Personal Deposits -->
+                <div class="ray-card p-5 bg-paper md:col-span-2">
+                    <h4 class="font-ray text-lg font-bold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-ink/20 pb-2 dark:border-darkink/20">
+                        <i data-lucide="wallet" class="w-5 h-5 text-ink dark:text-darkink"></i> My Deposits
+                    </h4>
+                    <div id="dash-deposits-info" class="text-center py-2 font-ray text-xl md:text-2xl font-bold flex flex-wrap justify-center items-center gap-2"></div>
+                </div>
+            </div>
+            
+        </section>
+
+        <section id="location" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold text-forest uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="map-pin" class="w-6 h-6 text-ink dark:text-darkink"></i> Location
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div class="ray-card bg-paper p-8 flex flex-col items-center text-center">
+                <div class="w-20 h-20 border-4 border-ink rounded-full flex items-center justify-center mb-6 overflow-hidden bg-mustard group">
+                    <i data-lucide="compass" class="w-12 h-12 text-ink"></i>
+                </div>
+                <h3 class="font-ray text-3xl font-bold uppercase tracking-widest mb-2">Find Us Here</h3>
+                <p class="italic text-lg mb-8">Kandarpapur, Garia, Kol-700084</p>
+                <a href="https://maps.app.goo.gl/McdiUNWVXCsED7Gw5" target="_blank" rel="noopener noreferrer" class="ray-card bg-forest text-paper px-8 py-3 font-ray font-bold uppercase tracking-widest text-lg hover:-translate-y-1 active:translate-y-0 transition-transform flex items-center gap-3 dark:text-ink group">
+                    <i data-lucide="map" class="w-5 h-5"></i> Open Maps
+                </a>
+            </div>
+        </section>
+
+        <section id="essential-numbers" class="view-section">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-ink pb-2 dark:border-darkink">
+                <h2 class="font-ray text-2xl font-bold uppercase tracking-wider flex items-center gap-3">
+                    <i data-lucide="phone-call" class="w-6 h-6 text-ink dark:text-darkink"></i> Contacts
+                </h2>
+                <button onclick="showView('home')" class="ray-card px-3 py-1 text-sm font-bold flex items-center gap-1 uppercase group">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                </button>
+            </div>
+            <div id="contacts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <!-- Populated via Script -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CS Meal Count Modal (Pop up) -->
+    <div id="meal-status-modal" class="hidden fixed inset-0 bg-ink/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="ray-card bg-paper p-6 max-w-xs w-full border-t-4 border-bengalblue dark:bg-[#1e2535]">
+            <h3 id="meal-popup-title" class="font-ray text-lg font-bold uppercase tracking-wide text-center mb-6 text-ink dark:text-darkink"></h3>
+            <div class="flex justify-center gap-4">
+                <button onclick="setMealStatusFromPopup(true)" class="border-2 border-ink bg-forest text-paper px-6 py-3 font-bold uppercase tracking-widest text-lg hover:-translate-y-1 active:translate-y-0 transition-transform flex-1 text-center shadow-[2px_2px_0_#1a1a1a]">ON</button>
+                <button onclick="setMealStatusFromPopup(false)" class="border-2 border-ink bg-terracotta text-paper px-6 py-3 font-bold uppercase tracking-widest text-lg hover:-translate-y-1 active:translate-y-0 transition-transform flex-1 text-center shadow-[2px_2px_0_#1a1a1a]">OFF</button>
+            </div>
+            <button onclick="document.getElementById('meal-status-modal').classList.add('hidden')" class="mt-6 w-full text-center text-xs font-bold uppercase tracking-widest text-ink/50 hover:text-ink transition-colors dark:text-darkink/50 dark:hover:text-darkink">Cancel</button>
         </div>
     </div>
 
-    <!-- CV Modal -->
-    <div id="cv-modal" class="fixed inset-0 z-[120] hidden items-center justify-center" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-ink/95 dark:bg-[#1c1c1c]/95 backdrop-blur-md transition-opacity" onclick="closeCvModal()"></div>
-        <button onclick="closeCvModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 border-2 border-paper bg-ink text-paper rounded-full w-12 h-12 flex items-center justify-center text-xl transition z-20 hover:bg-terracotta hover:border-ink hover:text-ink shadow-[4px_4px_0_#fcf9f2] active:translate-y-1 active:shadow-[2px_2px_0_#fcf9f2]">
-            <i class="fas fa-times"></i>
+    <!-- Updated Footer -->
+    <footer class="fixed bottom-0 left-0 w-full z-40 bg-ink text-paper dark:bg-darkink dark:text-ink border-t-4 border-terracotta flex items-center shadow-[0_-4px_20px_rgba(0,0,0,0.3)]">
+        <button onclick="showView('home')" class="flex-1 py-3 flex flex-col items-center gap-1 hover:bg-white/10 dark:hover:bg-black/10 transition-colors group">
+            <i data-lucide="home" class="w-5 h-5 group-active:scale-90 transition-transform"></i>
+            <span class="font-ray text-xs font-bold uppercase tracking-widest">Home</span>
         </button>
-        <div class="relative z-10 w-full max-w-4xl px-4 py-10 pointer-events-none flex justify-center h-full items-center">
-            <div class="pointer-events-auto bg-paper border-4 border-ink p-2 shadow-[8px_8px_0_#1a1a1a] transform transition-transform duration-300 scale-95 md:scale-100 dark:border-darkink dark:shadow-[8px_8px_0_#e6dfd3]" onclick="event.stopPropagation()">
-                <img src="https://i.postimg.cc/sgFtmLWf/raihan-aktar-cv.png" alt="Instructor CV" class="max-w-full max-h-[80vh] object-contain border border-ink/20 dark:border-darkink/20">
-            </div>
-        </div>
-    </div>
+        <div class="w-0.5 h-10 bg-paper/20 dark:bg-ink/20"></div>
+        <button onclick="openMemberProfile()" class="flex-1 py-3 flex flex-col items-center gap-1 hover:bg-white/10 dark:hover:bg-black/10 transition-colors group">
+            <i data-lucide="user" class="w-5 h-5 group-active:scale-90 transition-transform"></i>
+            <span class="font-ray text-xs font-bold uppercase tracking-widest">My Profile</span>
+        </button>
+    </footer>
 
     <script>
+        // Global State for App
+        let _globalMembers = [];
+        let _globalBazar = [];
+        let _globalBazarHeaders = [];
+        let _globalMudi = [];
+        let _globalMudiHeaders = [];
+        let _globalDeposits = [];
+        let _globalGuestMeals = [];
+        let _globalEggFry = [];
+        let _currentUser = localStorage.getItem('tm_currentUser') || null;
+
+        // CS Global State
+        let _csMealData = JSON.parse(localStorage.getItem('tm_cs_mealData')) || {};
+        let _csCurrentPopupContext = null;
+        let _csCurrentUpdateSlot = 'D'; // Add default slot state
+
         // Initialize Lucide Icons
         lucide.createIcons();
 
-        // Theme Toggle Logic (Keeping function signature but dark mode toggle removed per instruction)
-        function toggleTheme() {
-            // Dark theme manually disabled. This function placeholder remains to prevent JS errors if called.
-            console.log("Dark mode toggle disabled.");
-        }
-
-        // Force manual scroll restoration
-        if ('scrollRestoration' in history) {
-            history.scrollRestoration = 'manual';
-        }
-        window.scrollTo(0, 0);
-
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                window.scrollTo(0, 0);
-                if (window.location.hash) {
-                    history.replaceState(null, null, window.location.pathname + window.location.search);
-                }
-            }, 10);
-        });
-
-        function scrollToTop(e) {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Data for Course Tiles
-        const courses = [
-            {
-                title: "RBU M.A. CLASSES",
-                description: "Comprehensive M.A. curriculum coverage specifically designed for Rabindra Bharati University students.",
-                logo: "https://i.postimg.cc/Y251WnrV/Screenshot-2026-01-19-104522.png",
-                link: "https://drive.google.com/file/d/1gOljjcrN3kEMSWjOBwdlk2y00PCpMHy1/view?usp=drive_link",
-                duration: "Semester Wise",
-                level: "Postgraduate"
-            },
-            {
-                title: "WBSU B.A. CLASSES",
-                description: "Comprehensive B.A. curriculum coverage ALONG WITH AECC, SEC and assignment SUPPORT. Specifically designed for West Bengal State University students.",
-                logo: "https://i.postimg.cc/tTfFDDhZ/Screenshot-2026-01-19-104506.png",
-                link: "https://drive.google.com/file/d/1ZSdSET_mx9RM5ghr1d7M9EVaedZV8VwQ/view?usp=drive_link",
-                duration: "Semester Wise",
-                level: "Undergraduate"
-            },
-            {
-                title: "DISSERTATION GUIDANCE COURSE",
-                description: "Step-by-step mentoring for crafting high-quality academic dissertations.",
-                logo: "https://i.postimg.cc/v8gKyNS8/Elegant-Watercolor-Floral-Frame-Daily-Personal-Journal-Cover.png",
-                link: "https://drive.google.com/file/d/19vPxkRbR0Cs39RFSmv2DnDLtE4T-MagW/view?usp=drive_link",
-                duration: "1 Month",
-                level: "Postgraduate"
-            },
-            {
-                title: "UGC NET MATERIALS",
-                description: "Complete study materials for UGC NET preparation.",
-                logo: "https://i.postimg.cc/bNZBzF6B/4.png",
-                link: "https://wa.me/qr/F5OWSFRZ4ME2K1",
-                duration: "Self-Paced",
-                level: "Competitive"
-            },
-            {
-                title: "UGC-NET / GATE / SET COURSE",
-                description: "Specialized coaching including NET/SET/GATE ONLINE CLASSES.",
-                logo: "https://i.postimg.cc/bNZBzF6B/4.png", 
-                link: "https://ishortn.ink/JcMSjkBun", 
-                duration: "6 Months",
-                level: "Competitive"
-            },
-            {
-                title: "CBSE CLASS 12 CLASSES",
-                description: "Comprehensive English Core curriculum coverage, writing skill guidance, and complete board exam preparation.",
-                logo: "https://i.postimg.cc/YSg4NrXq/Whats-App-Image-2026-04-13-at-2-33-55-PM.jpg",
-                link: "https://drive.google.com/file/d/1xssrHJLVbnrJykdgLIQWYVdGlbDcT2Ui/view?usp=sharing",
-                duration: "12 Months",
-                level: "Board Exam"
+        // --- CONVENOR SPACE (CS) LOGIC ---
+        function checkCSLogin() {
+            const pass = document.getElementById('cs-passcode').value;
+            const err = document.getElementById('cs-login-error');
+            if (pass === 'TM333') {
+                document.getElementById('cs-passcode').value = '';
+                err.classList.add('hidden');
+                localStorage.setItem('tm_cs_loggedIn', 'true');
+                showView('cs-dashboard');
+                initCSData();
+                switchCSTab('count');
+            } else {
+                err.classList.remove('hidden');
             }
-        ];
-
-        const accentColors = ['bg-bengalblue', 'bg-terracotta', 'bg-forest', 'bg-mustard'];
-
-        // Function to render courses
-        function renderCourses() {
-            const grid = document.getElementById('course-grid');
-            let html = '';
-
-            courses.forEach((course, index) => {
-                const delay = index * 100;
-                const isWhatsApp = course.link.includes('wa.me');
-                
-                let buttonText, target, href, onClickAttr;
-                
-                if (isWhatsApp) {
-                    buttonText = 'Contact Info';
-                    target = '_self';
-                    href = '#';
-                    onClickAttr = 'onclick="openContactModal(); return false;"';
-                } else {
-                    buttonText = course.link.startsWith('http') ? 'View Details' : 'Contact Info';
-                    target = course.link.startsWith('http') ? '_blank' : '_self';
-                    href = course.link;
-                    onClickAttr = '';
-                }
-
-                const accentColor = accentColors[index % accentColors.length];
-                const textHighlight = index % 4 === 3 ? 'text-ink' : 'text-paper'; // mustard needs dark text
-                
-                html += `
-                <div class="ray-card bg-paper flex flex-col h-full group relative opacity-0 hover:-translate-y-2 active:-translate-y-2 transition-transform duration-300" style="animation: fadeIn 0.5s ease-out ${delay}ms forwards;">
-                    <!-- Top accent block -->
-                    <div class="h-3 w-full ${accentColor} border-b-2 border-ink"></div>
-                    
-                    <div class="p-6 sm:p-8 flex-1 flex flex-col">
-                        <div class="flex justify-between items-start mb-6 border-b-2 border-ink/10 pb-4 dark:border-darkink/10">
-                            <!-- Logo Container -->
-                            <div class="w-16 h-16 border-2 border-ink bg-white p-1 flex items-center justify-center transform group-hover:rotate-3 group-active:rotate-3 transition-transform shadow-[2px_2px_0_#1a1a1a] flex-shrink-0">
-                                <img src="${course.logo}" alt="${course.title}" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/200x200?text=Logo';">
-                            </div>
-                            <span class="font-ray text-[10px] font-bold px-3 py-1 bg-ink text-paper uppercase tracking-widest dark:bg-darkink dark:text-ink text-right border-2 border-ink shadow-[2px_2px_0_#1a1a1a] dark:shadow-none ml-3">${course.level}</span>
-                        </div>
-                        
-                        <h3 class="font-ray text-xl sm:text-2xl font-bold text-ink dark:text-darkink mb-3 uppercase tracking-wide leading-tight">${course.title}</h3>
-                        <p class="text-ink/80 dark:text-darkink/80 mb-6 text-sm font-medium leading-relaxed flex-1">${course.description}</p>
-                        
-                        <div class="flex items-center text-xs text-ink dark:text-darkink font-bold uppercase tracking-widest pt-4 mt-auto">
-                            <i class="far fa-clock mr-2 text-terracotta text-lg"></i> ${course.duration}
-                        </div>
-                    </div>
-                    
-                    <!-- Action Button Footer -->
-                    <a href="${href}" target="${target}" ${onClickAttr} class="block w-full text-center py-4 bg-ink text-paper dark:bg-darkink dark:text-ink font-ray font-bold uppercase tracking-widest border-t-2 border-ink hover:bg-terracotta active:bg-terracotta dark:hover:bg-terracotta dark:active:bg-terracotta dark:hover:text-paper dark:active:text-paper transition-colors group-hover:tracking-[0.25em] group-active:tracking-[0.25em] duration-300">
-                        ${buttonText} <i class="fas fa-arrow-right ml-2 text-sm"></i>
-                    </a>
-                </div>
-                `;
-            });
-
-            grid.innerHTML = html;
         }
 
-        // Functions for Catalog Modal
-        function showCatalog() {
-            const modal = document.getElementById('catalog-modal');
-            const list = document.getElementById('catalog-list');
+        function logoutCS() {
+            localStorage.removeItem('tm_cs_loggedIn');
+            showView('home');
+        }
+
+        function initCSData() {
+            if(!_globalMembers || _globalMembers.length === 0) return;
+            let updated = false;
+            _globalMembers.forEach(m => {
+                if (!_csMealData[m]) {
+                    _csMealData[m] = {};
+                    for (let i = 1; i <= 31; i++) {
+                        _csMealData[m][i] = { D: false, N: false };
+                    }
+                    updated = true;
+                }
+            });
+            if(updated) saveCSData();
+        }
+
+        function saveCSData() {
+            localStorage.setItem('tm_cs_mealData', JSON.stringify(_csMealData));
+        }
+
+        function exportMealData() {
+            const payload = {
+                exported: new Date().toISOString(),
+                mealData: _csMealData
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tm_meal_data_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importMealData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const data = parsed.mealData || parsed; // support both wrapped and raw format
+                    if (typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid format');
+                    _csMealData = data;
+                    saveCSData();
+                    renderMealCountTable();
+                    if (!document.getElementById('cs-tab-update').classList.contains('hidden')) renderMealUpdateView();
+                    alert('Meal data imported successfully!');
+                } catch (err) {
+                    alert('Import failed: invalid or corrupted JSON file.');
+                }
+                event.target.value = ''; // reset so the same file can be re-imported if needed
+            };
+            reader.readAsText(file);
+        }
+
+        function switchCSTab(tab) {
+            if(tab === 'count') {
+                document.getElementById('cs-tab-count').classList.remove('hidden');
+                document.getElementById('cs-tab-update').classList.add('hidden');
+                document.getElementById('btn-tab-count').classList.add('bg-terracotta', 'text-paper');
+                document.getElementById('btn-tab-count').classList.remove('bg-paper', 'text-ink', 'dark:bg-[#1e2535]', 'dark:text-darkink');
+                document.getElementById('btn-tab-update').classList.add('bg-paper', 'text-ink', 'dark:bg-[#1e2535]', 'dark:text-darkink');
+                document.getElementById('btn-tab-update').classList.remove('bg-terracotta', 'text-paper');
+                renderMealCountTable();
+            } else {
+                document.getElementById('cs-tab-count').classList.add('hidden');
+                document.getElementById('cs-tab-update').classList.remove('hidden');
+                document.getElementById('btn-tab-update').classList.add('bg-terracotta', 'text-paper');
+                document.getElementById('btn-tab-update').classList.remove('bg-paper', 'text-ink', 'dark:bg-[#1e2535]', 'dark:text-darkink');
+                document.getElementById('btn-tab-count').classList.add('bg-paper', 'text-ink', 'dark:bg-[#1e2535]', 'dark:text-darkink');
+                document.getElementById('btn-tab-count').classList.remove('bg-terracotta', 'text-paper');
+                renderMealUpdateView();
+            }
+        }
+
+        // Tab 1: Meal Count Table Rendering
+        function renderMealCountTable() {
+            const tbody = document.getElementById('cs-meal-count-tbody');
+            if(!_globalMembers || _globalMembers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="64" class="p-4 italic">Loading members...</td></tr>`;
+                return;
+            }
+
             let html = '';
+            _globalMembers.forEach(member => {
+                let memberTotal = 0;
+                let rowHtml = `
+                    <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition-colors bg-paper dark:bg-[#1a1a1a]">
+                        <td class="py-2 px-3 font-bold text-sm md:text-base whitespace-nowrap border-r-2 border-ink/20 dark:border-darkink/20 sticky-col bg-paper dark:bg-[#1a1a1a] shadow-[2px_0_4px_rgba(0,0,0,0.1)] z-10">${member}</td>
+                `;
+
+                for (let day = 1; day <= 31; day++) {
+                    let dOn = _csMealData[member] && _csMealData[member][day] ? _csMealData[member][day].D : false;
+                    let nOn = _csMealData[member] && _csMealData[member][day] ? _csMealData[member][day].N : false;
+                    
+                    if(dOn) memberTotal++;
+                    if(nOn) memberTotal++;
+
+                    rowHtml += `
+                        <td onclick="openMealPopup('${member}', ${day}, 'D')" class="py-2 px-1 text-center border-r border-ink/10 dark:border-darkink/10 cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 select-none text-[10px] md:text-sm transition-colors">
+                            ${dOn ? '✅' : '❌'}
+                        </td>
+                        <td onclick="openMealPopup('${member}', ${day}, 'N')" class="py-2 px-1 text-center border-r-2 border-ink/30 dark:border-darkink/30 cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 select-none text-[10px] md:text-sm transition-colors">
+                            ${nOn ? '✅' : '❌'}
+                        </td>
+                    `;
+                }
+
+                rowHtml += `
+                        <td class="py-2 px-4 text-center font-ray font-bold text-lg md:text-xl border-l-2 border-ink/20 dark:border-darkink/20 text-terracotta bg-mustard/5">
+                            ${memberTotal}
+                        </td>
+                    </tr>
+                `;
+                html += rowHtml;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function openMealPopup(member, day, slot) {
+            _csCurrentPopupContext = { member, day, slot };
+            const slotName = slot === 'D' ? 'Day' : 'Night';
+            document.getElementById('meal-popup-title').innerText = `${member} - May ${day} (${slotName})`;
+            document.getElementById('meal-status-modal').classList.remove('hidden');
+        }
+
+        function setMealStatusFromPopup(isOn) {
+            if (!_csCurrentPopupContext) return;
+            const { member, day, slot } = _csCurrentPopupContext;
             
-            courses.forEach((course, index) => {
-                const isWhatsApp = course.link.includes('wa.me');
-                const target = isWhatsApp ? '_self' : (course.link.startsWith('http') ? '_blank' : '_self');
-                const btnText = course.link.startsWith('http') && !isWhatsApp ? 'View' : 'Contact';
-                const href = isWhatsApp ? '#' : course.link;
-                const onClickAttr = isWhatsApp ? 'onclick="closeCatalog(); openContactModal(); return false;"' : '';
-                const accentColor = accentColors[index % accentColors.length];
-                
+            if(!_csMealData[member]) _csMealData[member] = {};
+            if(!_csMealData[member][day]) _csMealData[member][day] = {D:false, N:false};
+            
+            _csMealData[member][day][slot] = isOn;
+            saveCSData();
+            
+            document.getElementById('meal-status-modal').classList.add('hidden');
+            
+            // Re-render appropriate views to keep state fresh
+            if(!document.getElementById('cs-tab-count').classList.contains('hidden')) {
+                renderMealCountTable();
+            }
+            if(!document.getElementById('cs-tab-update').classList.contains('hidden')) {
+                renderMealUpdateView();
+            }
+        }
+
+        function toggleUpdateSlot() {
+            _csCurrentUpdateSlot = _csCurrentUpdateSlot === 'D' ? 'N' : 'D';
+            const btn = document.getElementById('cs-update-slot-toggle');
+            btn.innerText = _csCurrentUpdateSlot === 'D' ? 'Day Slot' : 'Night Slot';
+            if(_csCurrentUpdateSlot === 'D') {
+                btn.classList.remove('bg-ink');
+                btn.classList.add('bg-bengalblue');
+            } else {
+                btn.classList.remove('bg-bengalblue');
+                btn.classList.add('bg-ink');
+            }
+            renderMealUpdateView();
+        }
+
+        function resetMealUpdate() {
+            let day = new Date().getDate();
+            if(day > 31) day = 31;
+            const slot = _csCurrentUpdateSlot;
+            
+            _globalMembers.forEach(member => {
+                if(!_csMealData[member]) _csMealData[member] = {};
+                if(!_csMealData[member][day]) _csMealData[member][day] = {D:false, N:false};
+                _csMealData[member][day][slot] = false;
+            });
+            saveCSData();
+            renderMealUpdateView();
+            renderMealCountTable(); // Update background state
+        }
+
+        function copyMealUpdateText() {
+            const textArea = document.getElementById('cs-generated-text');
+            textArea.select();
+            textArea.setSelectionRange(0, 99999); // Mobile
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('cs-copy-btn');
+                const origHTML = btn.innerHTML;
+                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Copied!`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    btn.innerHTML = origHTML;
+                    lucide.createIcons();
+                }, 2000);
+            } catch (e) {
+                console.error("Copy failed", e);
+            }
+        }
+
+        function generateMealUpdateText() {
+            let day = new Date().getDate();
+            if(day > 31) day = 31;
+            
+            let dTotal = 0;
+            let nTotal = 0;
+            
+            if (_globalMembers && _globalMembers.length > 0) {
+                _globalMembers.forEach(member => {
+                    if (_csMealData[member] && _csMealData[member][day]) {
+                        if (_csMealData[member][day]['D']) dTotal++;
+                        if (_csMealData[member][day]['N']) nTotal++;
+                    }
+                });
+            }
+            
+            let text = `Meal Update\n\nN ${nTotal}\nD ${dTotal}`;
+            document.getElementById('cs-generated-text').value = text;
+        }
+
+        // Tab 2: Meal Update Rendering
+        function renderMealUpdateView() {
+            // Locks updates safely to today's date so changes here don't arbitrarily affect unrelated days
+            let day = new Date().getDate();
+            if(day > 31) day = 31;
+            const slot = _csCurrentUpdateSlot;
+            
+            const ul = document.getElementById('cs-update-list');
+            const totalEl = document.getElementById('cs-update-total');
+            
+            if(!_globalMembers || _globalMembers.length === 0) {
+                ul.innerHTML = `<li class="p-4 italic text-center">Loading members...</li>`;
+                totalEl.innerText = '0';
+                return;
+            }
+
+            let html = '';
+            let slotTotal = 0;
+
+            _globalMembers.forEach(member => {
+                let isOn = _csMealData[member] && _csMealData[member][day] ? _csMealData[member][day][slot] : false;
+                if(isOn) {
+                    slotTotal++;
+                }
+
                 html += `
-                    <li class="ray-card bg-paper p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-8 ${accentColor.replace('bg-', 'border-l-')}">
-                        <div class="flex items-center">
-                             <div class="h-12 w-12 flex-shrink-0 mr-4 bg-white flex items-center justify-center border-2 border-ink p-1 shadow-[2px_2px_0_#1a1a1a]">
-                                <img src="${course.logo}" class="w-full h-full object-contain" alt="icon">
-                             </div>
-                            <div>
-                                <p class="font-ray text-lg font-bold text-ink dark:text-darkink uppercase tracking-wide leading-tight">${course.title}</p>
-                                <p class="font-ray text-[10px] sm:text-xs text-ink/70 dark:text-darkink/70 mt-1 uppercase tracking-widest font-bold">${course.duration} • ${course.level}</p>
-                            </div>
+                    <li class="py-3 px-2 flex justify-between items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                        <span class="font-bold text-sm md:text-base">${member}</span>
+                        <div class="flex gap-2">
+                            <button onclick="setDirectMealStatus('${member}', ${day}, '${slot}', true)" class="w-10 h-10 flex items-center justify-center border-2 border-ink dark:border-darkink transition-transform active:scale-90 ${isOn ? 'bg-forest text-paper shadow-[2px_2px_0_#1a1a1a]' : 'bg-paper text-ink/30 dark:bg-[#1a1a1a] dark:text-darkink/30'}">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="setDirectMealStatus('${member}', ${day}, '${slot}', false)" class="w-10 h-10 flex items-center justify-center border-2 border-ink dark:border-darkink transition-transform active:scale-90 ${!isOn ? 'bg-terracotta text-paper shadow-[2px_2px_0_#1a1a1a]' : 'bg-paper text-ink/30 dark:bg-[#1a1a1a] dark:text-darkink/30'}">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
                         </div>
-                        <a href="${href}" target="${target}" ${onClickAttr} class="ray-card text-center sm:text-left bg-ink text-paper dark:bg-darkink dark:text-ink text-xs font-ray font-bold uppercase tracking-widest px-6 py-2.5 hover:-translate-y-1 active:translate-y-0 shrink-0">
-                            ${btnText}
-                        </a>
                     </li>
                 `;
             });
+
+            ul.innerHTML = html;
+            totalEl.innerText = slotTotal;
+            lucide.createIcons();
             
-            list.innerHTML = html;
+            // Build the copyable text directly formatted
+            generateMealUpdateText();
+        }
+
+        function setDirectMealStatus(member, day, slot, isOn) {
+            if(!_csMealData[member]) _csMealData[member] = {};
+            if(!_csMealData[member][day]) _csMealData[member][day] = {D:false, N:false};
+            
+            _csMealData[member][day][slot] = isOn;
+            saveCSData();
+            
+            renderMealUpdateView();
+            renderMealCountTable(); // Update background state
+        }
+
+
+        // Theme Toggle
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('tm_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        }
+
+        function updateThemeUI(isDark) {
+            const icon = document.getElementById('menu-theme-icon');
+            const label = document.getElementById('menu-theme-label');
+            const knob = document.getElementById('theme-toggle-knob');
+            const btn = document.getElementById('theme-toggle-btn');
+            if (isDark) {
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+                if (label) label.textContent = 'Light Mode';
+                if (knob) knob.style.transform = 'translateX(1.5rem)';
+                if (btn) { btn.classList.remove('bg-ink/20'); btn.classList.add('bg-[#2e3f5c]'); }
+            } else {
+                if (icon) icon.setAttribute('data-lucide', 'moon');
+                if (label) label.textContent = 'Dark Mode';
+                if (knob) knob.style.transform = '';
+                if (btn) { btn.classList.remove('bg-[#2e3f5c]'); btn.classList.add('bg-ink/20'); }
+            }
+            lucide.createIcons();
+        }
+
+        // Loading Screen Toggle
+        function toggleLoadingScreen() {
+            const current = localStorage.getItem('tm_loading') !== 'off';
+            const newVal = !current;
+            localStorage.setItem('tm_loading', newVal ? 'on' : 'off');
+            updateLoadingUI(newVal);
+        }
+
+        function updateLoadingUI(isOn) {
+            const knob = document.getElementById('loading-toggle-knob');
+            const btn = document.getElementById('loading-toggle-btn');
+            if (isOn) {
+                if (knob) knob.style.transform = 'translateX(1.5rem)';
+                if (btn) btn.style.backgroundColor = '#2e7d52';
+            } else {
+                if (knob) knob.style.transform = '';
+                if (btn) btn.style.backgroundColor = '#888888';
+            }
+        }
+
+        // Zoom sound using Web Audio API
+        function playZoomSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(80, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.35);
+                osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.7);
+                gain.gain.setValueAtTime(0, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.0);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 1.0);
+            } catch(e) { /* audio not supported */ }
+        }
+
+        // Animated Logo Splash Functionality
+        function playLogoAnimation() {
+            showView('home'); 
+            const modal = document.getElementById('build-animation');
+            const path = document.getElementById('draw-path');
+            const text = document.getElementById('draw-text');
+            
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            document.body.style.overflow = 'hidden'; 
+            
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                path.classList.remove('start-draw');
+                text.classList.remove('start-text');
+                void path.offsetWidth; 
+                path.classList.add('start-draw');
+                text.classList.add('start-text');
+                playZoomSound();
+            }, 10);
+            
+            setTimeout(() => {
+                if(!modal.classList.contains('hidden') && modal.classList.contains('flex')) {
+                    closeAnimation();
+                }
+            }, 4000);
         }
 
-        function closeCatalog() {
-            const modal = document.getElementById('catalog-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
+        function closeAnimation() {
+            const modal = document.getElementById('build-animation');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 500);
         }
 
-        // Functions for CV Modal
-        function openCvModal() {
-            const modal = document.getElementById('cv-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeCvModal() {
-            const modal = document.getElementById('cv-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
+        // Navigation Logic
+        function showView(viewId) {
+            // If convenor is already logged in, skip the login screen and go straight to dashboard
+            if (viewId === 'cs-login' && localStorage.getItem('tm_cs_loggedIn') === 'true') {
+                viewId = 'cs-dashboard';
+                initCSData();
+                switchCSTab('count');
+            }
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            const homeBtn = document.getElementById('home-btn');
+            if(viewId === 'home') {
+                homeBtn.classList.add('hidden');
+            } else {
+                homeBtn.classList.remove('hidden');
+            }
+            window.scrollTo(0, 0);
         }
 
-        // Functions for Contact Modal
-        function openContactModal() {
-            const modal = document.getElementById('contact-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeContactModal() {
-            const modal = document.getElementById('contact-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
-
-        // Menu Toggle Logic
         function toggleMenu() {
             const menu = document.getElementById('side-menu');
             const overlay = document.getElementById('menu-overlay');
@@ -771,22 +1427,723 @@
             }
         }
 
-        // Initialize & Scroll Progress Listener
-        document.addEventListener('DOMContentLoaded', () => {
-            renderCourses();
+        function showViewAndCloseMenu(viewId) {
+            showView(viewId);
+            toggleMenu();
+        }
 
-            // Progress bar update function
-            window.addEventListener('scroll', () => {
-                const totalScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                const scrollProgress = windowHeight > 0 ? (totalScroll / windowHeight) * 100 : 0;
-                
-                const progressBar = document.getElementById('scroll-progress');
-                if (progressBar) {
-                    progressBar.style.width = scrollProgress + '%';
-                }
+        // --- MEMBER LOGIN & DASHBOARD SYSTEM ---
+        function openMemberProfile() {
+            if (_currentUser) {
+                showView('member-dashboard');
+                renderMemberDashboard();
+            } else {
+                showView('login');
+                renderLoginSelection();
+            }
+        }
+
+        function renderLoginSelection() {
+            const selectEl = document.getElementById('member-select');
+            if (!_globalMembers || _globalMembers.length === 0) {
+                selectEl.innerHTML = '<option value="">Loading members...</option>';
+                return;
+            }
+            
+            selectEl.innerHTML = '<option value="">-- Choose your name --</option>' + _globalMembers.map(name => `
+                <option value="${name.replace(/"/g, '&quot;')}">${name}</option>
+            `).join('');
+        }
+
+        function loginFromSelect() {
+            const selectEl = document.getElementById('member-select');
+            if (selectEl.value) {
+                loginAs(selectEl.value);
+            } else {
+                alert("Please select your name first.");
+            }
+        }
+
+        function loginAs(name) {
+            _currentUser = name;
+            localStorage.setItem('tm_currentUser', name);
+            openMemberProfile();
+        }
+
+        function logoutMember() {
+            _currentUser = null;
+            localStorage.removeItem('tm_currentUser');
+            openMemberProfile();
+        }
+
+        // Helper string matcher for ensuring robust connection
+        function extractNameForMatch(fullName) {
+            return (fullName || '').replace(/^[\d\.\s]+/, '').toLowerCase().trim();
+        }
+
+        function renderMemberDashboard() {
+            if (!_currentUser) return;
+            
+            document.getElementById('dash-user-name').innerText = _currentUser;
+            const normUser = extractNameForMatch(_currentUser);
+            
+            // 1. Setup Egg Count + Cost from Parsed Data
+            let eggCount = 0;
+            if (_globalEggFry.length > 0) {
+                _globalEggFry.forEach(row => {
+                    if (row.join(' ').toLowerCase().includes(normUser)) {
+                        let cCount = 1; // Default to 1 if no quantity specified
+                        row.forEach(cell => {
+                            let num = parseInt(cell.trim());
+                            if (!isNaN(num) && num > 0 && num < 100) cCount = num;
+                        });
+                        eggCount += cCount;
+                    }
+                });
+            }
+            document.getElementById('egg-count-display').innerText = eggCount;
+            const costEl = document.getElementById('egg-cost-display');
+            if (costEl) costEl.innerText = eggCount * 7;
+            
+            // 2. Filter Personal Bazar
+            const myBazar = _globalBazar.filter(row => {
+                const rowStr = row.join(' ').toLowerCase();
+                return rowStr.includes(normUser);
             });
-        });
+            
+            if (myBazar.length > 0) {
+                let bazarTotal = 0;
+                // Identify the specific price/spend column in Daily Bazar
+                let priceColIdx = _globalBazarHeaders.findIndex(h => h && (h.toLowerCase().includes('price') || h.toLowerCase().includes('spend')));
+                
+                document.getElementById('dash-bazar-list').innerHTML = myBazar.map((row, idx) => {
+                    let datePart = row[0] || '';
+                    let dayPart = row[1] || '';
+                    let itemPart = row.length > 3 ? row[row.length - 2] : '';
+                    itemPart = itemPart.replace(/\bF\b/g, 'Fish').replace(/\bE\b/g, 'Egg').replace(/\bM\b/g, 'Meat');
+                    let displayDate = [datePart, dayPart, itemPart].filter(Boolean).join(' - ');
+                    
+                    let rowSpend = 0;
+                    if (priceColIdx !== -1 && row[priceColIdx]) {
+                        // Use explicitly matched column
+                        const cleanCell = row[priceColIdx].toString().trim();
+                        if (/^\d+(\.\d+)?$/.test(cleanCell)) {
+                            rowSpend = parseFloat(cleanCell);
+                        } else {
+                            rowSpend = parseFloat(cleanCell.replace(/[^\d.]/g, '')) || 0;
+                        }
+                    } else {
+                        // Fallback parsing logic
+                        row.forEach(cell => {
+                            const cleanCell = cell.trim();
+                            if (/^\d+(\.\d+)?$/.test(cleanCell) && parseFloat(cleanCell) > 31) rowSpend = parseFloat(cleanCell);
+                            else if (cleanCell.includes('₹') || cleanCell.toLowerCase().includes('rs')) {
+                                const val = parseFloat(cleanCell.replace(/[^\d.]/g, ''));
+                                if(val) rowSpend = val;
+                            }
+                        });
+                    }
+                    
+                    bazarTotal += rowSpend;
+                    let status = row[row.length - 1] || 'Pending';
+                    
+                    return `<li class="py-2 border-b border-ink/10 dark:border-darkink/10 last:border-0">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm">${displayDate}</span>
+                            <span class="text-[10px] uppercase font-bold tracking-widest bg-ink text-paper dark:bg-darkink dark:text-ink px-2 py-0.5">${status}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <label class="text-[10px] uppercase font-bold tracking-widest text-ink/50 dark:text-darkink/50 shrink-0">Spent ₹</label>
+                            <span class="ray-input inline-block text-sm font-bold w-full px-2 py-1 bg-paper/50 dark:bg-[#1a1a1a]/50 dark:text-darkink border-none">${rowSpend > 0 ? rowSpend : '-'}</span>
+                        </div>
+                    </li>`;
+                }).join('') + `<li class="pt-2 flex justify-between items-center font-ray font-bold text-sm uppercase tracking-wide">
+                    <span>Total Bazar Spend</span>
+                    <span class="text-terracotta" id="bazar-spend-total">₹${bazarTotal}</span>
+                </li>`;
+            } else {
+                document.getElementById('dash-bazar-list').innerHTML = '<li class="italic text-ink/60 dark:text-darkink/60">No upcoming bazar dates.</li>';
+            }
+
+            // 3. Filter Personal Mudi
+            const myMudi = _globalMudi.filter(row => {
+                const rowStr = row.join(' ').toLowerCase();
+                return rowStr.includes(normUser);
+            });
+
+            if (myMudi.length > 0) {
+                let mudiGrandTotal = 0;
+                
+                // Identify the specific explicit spend columns for up to 3 members
+                let spend1Idx = _globalMudiHeaders.findIndex(h => h && h.toLowerCase().includes('1st'));
+                let spend2Idx = _globalMudiHeaders.findIndex(h => h && h.toLowerCase().includes('2nd'));
+                let spend3Idx = _globalMudiHeaders.findIndex(h => h && h.toLowerCase().includes('3rd'));
+                
+                document.getElementById('dash-mudi-list').innerHTML = myMudi.map((row, idx) => {
+                    let dateRange = '';
+                    const datePattern = /\d{1,2}[\.\/\-]\d{1,2}/;
+                    for (let c = 0; c < row.length; c++) {
+                        if (row[c] && datePattern.test(row[c])) {
+                            dateRange = row[c];
+                            break;
+                        }
+                    }
+                    if (dateRange.trim()) {
+                        dateRange = dateRange
+                            .replace(/(\d{1,2})\.(\d{2})\s*\([ND]\)/g, (_, d, m) =>
+                                String(d).padStart(2,'0') + '/' + m)
+                            .replace(/(\d{1,2})[\/\-](\d{1,2})/g, (_, d, m) =>
+                                String(d).padStart(2,'0') + '/' + String(m).padStart(2,'0'))
+                            .trim();
+                    } else {
+                        dateRange = 'Date TBD';
+                    }
+                    
+                    let membersStr = '';
+                    for (let c = 0; c < row.length; c++) {
+                        const cell = (row[c] || '').trim();
+                        if (cell && !datePattern.test(cell) && (cell.includes('&') || cell.includes('and') || cell.includes('+') || cell.toLowerCase().includes(normUser))) {
+                            membersStr = cell;
+                            break;
+                        }
+                    }
+                    
+                    // Allow splitting for up to 3 members effortlessly
+                    let memberNames = membersStr ? membersStr.split(/\s*(?:&|and|,|\+)\s*/i).map(n => n.trim()).filter(Boolean) : [];
+                    if (memberNames.length === 0) {
+                        memberNames = ['1st Member', '2nd Member'];
+                    }
+
+                    // Extract the values matching the exact explicit indexes mapped from headers
+                    let spend1 = spend1Idx !== -1 && row[spend1Idx] ? parseFloat(row[spend1Idx].replace(/[^\d.]/g, '')) || 0 : 0;
+                    let spend2 = spend2Idx !== -1 && row[spend2Idx] ? parseFloat(row[spend2Idx].replace(/[^\d.]/g, '')) || 0 : 0;
+                    let spend3 = spend3Idx !== -1 && row[spend3Idx] ? parseFloat(row[spend3Idx].replace(/[^\d.]/g, '')) || 0 : 0;
+                    
+                    let spends = [spend1, spend2, spend3];
+                    let mudiRowSpend = 0;
+                    const hasExplicitSpends = (spend1Idx !== -1 || spend2Idx !== -1 || spend3Idx !== -1);
+                    
+                    // Fallback to searching all cells if explicit headers aren't used yet
+                    if (!hasExplicitSpends) {
+                        row.forEach(cell => {
+                            const cleanCell = cell.trim();
+                            if (/^\d+(\.\d+)?$/.test(cleanCell) && parseFloat(cleanCell) > 31) mudiRowSpend += parseFloat(cleanCell);
+                            else if (cleanCell.includes('₹') || cleanCell.toLowerCase().includes('rs')) {
+                                const val = parseFloat(cleanCell.replace(/[^\d.]/g, ''));
+                                if(val) mudiRowSpend += val;
+                            }
+                        });
+                    }
+                    
+                    // Dynamically build html for 1, 2, or 3 mapped members depending on the array sizes 
+                    let membersHtml = '';
+                    memberNames.forEach((name, i) => {
+                        let s = '-';
+                        if (hasExplicitSpends) {
+                            if (spends[i] > 0) {
+                                s = spends[i];
+                                mudiRowSpend += spends[i];
+                            }
+                        } else {
+                            // Automatically split up the fallback among members
+                            let equalSpend = mudiRowSpend > 0 ? (mudiRowSpend / memberNames.length).toFixed(2) : '-';
+                            s = equalSpend;
+                        }
+                        
+                        membersHtml += `
+                        <div class="flex flex-col gap-1 flex-1">
+                            <span class="text-[10px] font-bold text-ink/60 dark:text-darkink/60 truncate">${name}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] font-bold text-ink/40 dark:text-darkink/40 shrink-0">₹</span>
+                                <span class="ray-input inline-block text-sm font-bold w-full px-2 py-1 bg-paper/50 dark:bg-[#1a1a1a]/50 dark:text-darkink border-none">${s}</span>
+                            </div>
+                        </div>`;
+                    });
+
+                    mudiGrandTotal += mudiRowSpend;
+
+                    return `
+                    <li class="py-2 border-b border-ink/10 dark:border-darkink/10 last:border-0">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-3 h-3 text-forest shrink-0"></i>
+                                <span class="font-ray font-bold text-sm md:text-base text-forest dark:text-green-400">${dateRange}</span>
+                            </div>
+                            <span class="text-[10px] md:text-xs font-bold tracking-wide bg-ink/5 dark:bg-darkink/10 px-2 py-1">${membersStr || memberNames.join(' & ')}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            ${membersHtml}
+                        </div>
+                    </li>`;
+                }).join('') + `<li class="pt-2 flex justify-between items-center font-ray font-bold text-sm uppercase tracking-wide border-t-2 border-ink/20 dark:border-darkink/20 mt-1">
+                    <span>Total Mudi Spend</span>
+                    <span class="text-terracotta" id="mudi-grand-total">₹${mudiGrandTotal}</span>
+                </li>`;
+            } else {
+                document.getElementById('dash-mudi-list').innerHTML = '<li class="italic text-ink/60 dark:text-darkink/60">No mudi dates assigned.</li>';
+            }
+            
+            // 4. Guest Meals parsing with dynamic prices
+            const myGuestMeals = _globalGuestMeals.filter(row => row.join(' ').toLowerCase().includes(normUser));
+            let guestMealsTotal = 0;
+            
+            if (myGuestMeals.length > 0) {
+                const guestHtml = myGuestMeals.map(row => {
+                    let price = 0; 
+                    let mealType = 'Unknown';
+                    
+                    row.forEach(cell => {
+                        let text = cell.toUpperCase().trim();
+                        // Type logic: Meat(M)- 60, Fish(F)- 50, Egg(E)- 45, Veg(V)- 40
+                        if (text === 'MEAT' || text === 'M') { mealType = 'Meat'; price = 60; }
+                        else if (text === 'FISH' || text === 'F') { mealType = 'Fish'; price = 50; }
+                        else if (text === 'EGG' || text === 'E') { mealType = 'Egg'; price = 45; }
+                        else if (text === 'VEG' || text === 'V') { mealType = 'Veg'; price = 40; }
+                    });
+                    
+                    let dateRange = 'Date TBD';
+                    const datePattern = /\d{1,2}[\.\/\-]\d{1,2}/;
+                    for (let c = 0; c < row.length; c++) {
+                        if (row[c] && datePattern.test(row[c])) { dateRange = row[c]; break; }
+                    }
+                    
+                    guestMealsTotal += price;
+                    
+                    return `
+                    <li class="py-2 border-b border-ink/10 dark:border-darkink/10 last:border-0">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm">${dateRange}</span>
+                            <span class="text-[10px] uppercase font-bold tracking-widest bg-bengalblue text-paper dark:bg-darkink dark:text-ink px-2 py-0.5 rounded-sm">${mealType}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] uppercase font-bold tracking-widest text-ink/50 dark:text-darkink/50 shrink-0">Cost ₹</span>
+                            <span class="font-bold text-sm">${price > 0 ? price : 'TBD'}</span>
+                        </div>
+                    </li>`;
+                }).join('');
+                
+                document.getElementById('dash-guest-meals-list').innerHTML = guestHtml + `
+                <li class="pt-2 flex justify-between items-center font-ray font-bold text-sm uppercase tracking-wide border-t-2 border-ink/20 dark:border-darkink/20 mt-1">
+                    <span>Total Guest Meals</span>
+                    <span class="text-terracotta">₹${guestMealsTotal}</span>
+                </li>`;
+            } else {
+                document.getElementById('dash-guest-meals-list').innerHTML = '<li class="italic text-ink/60 dark:text-darkink/60">No guest meals recorded.</li>';
+            }
+
+            // 5. Filter Personal Deposits
+            const myDeposit = _globalDeposits.find(row => {
+                return extractNameForMatch(row[0] || '').includes(normUser);
+            });
+            
+            if (myDeposit && (myDeposit[1] || myDeposit[2])) {
+                let txt = '';
+                if(myDeposit[1]) txt += `<span class="text-forest">Paid: ${myDeposit[1]}</span>`;
+                if(myDeposit[1] && myDeposit[2]) txt += `<span class="text-ink/30 mx-2 hidden md:inline">|</span>`;
+                if(myDeposit[2]) txt += `<span class="text-terracotta">Due: ${myDeposit[2]}</span>`;
+                document.getElementById('dash-deposits-info').innerHTML = txt;
+            } else {
+                document.getElementById('dash-deposits-info').innerHTML = `<span class="italic text-lg font-normal text-ink/60">No deposit records found.</span>`;
+            }
+        }
+
+        // --- MOCK DATA FALLBACKS ---
+        function renderFallbackMockData() {
+            document.getElementById('members-list').innerHTML = `<li class="py-3 px-4"><h4 class="font-bold">Loading members...</h4></li>`;
+            document.getElementById('deposit-list').innerHTML = `<tr><td class="py-3 px-4 font-bold">Loading...</td></tr>`;
+            document.getElementById('bazar-list').innerHTML = `<tr><td class="py-3 px-4 font-bold">Loading schedule...</td></tr>`;
+            document.getElementById('mudi-list').innerHTML = `<li class="p-4 font-bold">Loading Mudi list...</li>`;
+            document.getElementById('menu-list').innerHTML = `<tr><td class="py-4 px-4 font-bold">Loading menu...</td></tr>`;
+            document.getElementById('fines-list').innerHTML = `<tr><td class="py-4 px-4 font-bold">Loading fines...</td></tr>`;
+            
+            document.getElementById('notices-container').innerHTML = `
+                <div class="ray-card bg-paper p-5 md:p-8 border-l-8 border-l-terracotta relative overflow-hidden">
+                    <h3 class="font-ray text-xl font-bold uppercase tracking-wider mb-2">Notice</h3>
+                    <p>Loading notices from Google Sheets...</p>
+                </div>
+            `;
+            
+            document.getElementById('rules-list').innerHTML = `
+                <li class="pl-4 border-l-4 border-mustard">
+                    <strong class="font-ray text-xl block mb-1 uppercase tracking-wide">Loading...</strong>
+                    Fetching rules from Google Sheets.
+                </li>
+            `;
+        }
+
+        // --- FAULT-TOLERANT GOOGLE SHEETS LIVE FETCHING LOGIC ---
+        
+        async function safeFetchCSV(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    console.warn(`Could not fetch data from ${url} - Status ${response.status}`);
+                    return []; 
+                }
+                const text = await response.text();
+                return new Promise((resolve) => {
+                    Papa.parse(text, {
+                        header: false,
+                        skipEmptyLines: 'greedy', 
+                        complete: function(results) {
+                            resolve(results.data);
+                        },
+                        error: function(err) {
+                            console.error("CSV Parse Error:", err);
+                            resolve([]); 
+                        }
+                    });
+                });
+            } catch (err) {
+                console.error("Network Error fetching CSV:", url, err);
+                return []; 
+            }
+        }
+
+        async function loadLiveGoogleSheetsData() {
+            try {
+                // Fetching all endpoints in parallel but catching individual errors
+                const [
+                    membersData, menuData, bazarData, mudiData, depositsData, noticesData, rulesData, contactsData, riceGasData, finesData, guestMealsData, eggFryData
+                ] = await Promise.all([
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1826023600&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=37800335&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1657124201&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1425920939&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1092417454&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1758134723&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1917556415&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=7234562&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1710144265&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=674928385&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=959195310&single=true&output=csv'),
+                    safeFetchCSV('https://docs.google.com/spreadsheets/d/e/2PACX-1vR9xMB7yQ9Vgux6ijAQAKrZn-82wa-FgsAvnOUqQ1gMg5dOxF928j1g4cTnK-wdZiKWUK49HC8-XnYE/pub?gid=1255335951&single=true&output=csv')
+                ]);
+
+                // Store endpoints globally
+                if (guestMealsData.length > 1) _globalGuestMeals = guestMealsData.slice(1);
+                if (eggFryData.length > 1) _globalEggFry = eggFryData.slice(1);
+
+                // 1. Members
+                if (membersData.length > 1) {
+                    const rows = membersData.slice(1);
+                    
+                    // Populate global state
+                    _globalMembers = rows.map(row => row[1] || row[0] || '').filter(n => n.trim());
+                    
+                    document.getElementById('members-list').innerHTML = rows.map(row => {
+                        const name = row[1] || row[0] || '';
+                        if (!name.trim()) return '';
+                        return `
+                        <li class="py-3 px-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors bg-paper dark:bg-[#1a1a1a]">
+                            <h4 class="font-bold text-lg">${name}</h4>
+                        </li>
+                    `}).join('');
+
+                    // Initialize CS data immediately after members load
+                    initCSData();
+                }
+
+                // 2. Menu
+                if (menuData.length > 0) {
+                    const headers = menuData[0];
+                    const rows = menuData.slice(1);
+                    const todayStr = new Date().toLocaleString('en-us', { weekday: 'short' }).toLowerCase();
+                    
+                    let html = `<tr class="bg-terracotta text-paper border-b-2 border-ink dark:border-darkink">`;
+                    headers.forEach(h => {
+                        html += `<th class="py-2 px-3 font-ray font-bold uppercase tracking-wider text-left border-r-2 border-paper/20 last:border-0 whitespace-nowrap">${h || ''}</th>`;
+                    });
+                    html += `</tr>`;
+
+                    html += rows.map(row => {
+                        const day = row[0] || '';
+                        const isToday = day.toLowerCase().includes(todayStr);
+                        let rowHtml = `<tr class="${isToday ? 'bg-mustard/20 dark:bg-mustard/10' : 'bg-paper dark:bg-[#1a1a1a]'} hover:bg-black/5 dark:hover:bg-white/5 transition-colors border-b border-ink/10 dark:border-darkink/10">`;
+                        
+                        // Render Day Column specifically to highlight "Today"
+                        rowHtml += `
+                            <td class="py-3 px-3 font-ray font-bold text-sm md:text-base whitespace-nowrap border-r-2 border-ink/20 dark:border-darkink/20">
+                                ${day}
+                                ${isToday ? '<div class="text-[10px] text-terracotta uppercase tracking-widest mt-0.5">Today</div>' : ''}
+                            </td>
+                        `;
+                        
+                        // Dynamically render all remaining columns 
+                        for(let i=1; i<headers.length; i++) {
+                            rowHtml += `<td class="py-3 px-3 text-sm md:text-base font-medium border-r-2 border-ink/20 dark:border-darkink/20 last:border-0">${row[i] || '-'}</td>`;
+                        }
+                        rowHtml += `</tr>`;
+                        return rowHtml;
+                    }).join('');
+
+                    if (rows.length === 0) {
+                         html += `<tr><td colspan="${headers.length}" class="p-4 italic bg-paper dark:bg-[#1a1a1a]">No menu data available.</td></tr>`;
+                    }
+                    document.getElementById('menu-list').innerHTML = html;
+                }
+
+                // 3. Bazar Schedule
+                if (bazarData.length > 0) {
+                    _globalBazarHeaders = bazarData[0] || [];
+                    const headers = bazarData[0];
+                    const rows = bazarData.slice(1);
+                    _globalBazar = rows; // store globally for dashboard
+                    
+                    const todayNum = new Date().getDate().toString();
+                    
+                    let html = `<tr class="bg-mustard text-ink border-b-2 border-ink dark:border-darkink">`;
+                    headers.forEach((h, hi) => {
+                        const isFirst = hi === 0;
+                        html += `<th class="py-1 ${isFirst ? 'px-0.5 w-6 max-w-[1.5rem] text-center' : 'px-1'} font-ray font-bold uppercase tracking-tight text-left border-r-2 border-ink/20 last:border-0 whitespace-nowrap text-[9px] md:text-sm">${h || ''}</th>`;
+                    });
+                    html += `</tr>`;
+
+                    html += rows.map(row => {
+                        // Using first column to try and detect the current day for highlighting
+                        const rawDate = (row[0] || '').toString().trim();
+                        const dateNumMatch = rawDate.match(/\d+/);
+                        const isToday = dateNumMatch && dateNumMatch[0] === todayNum;
+                        
+                        let rowHtml = `<tr class="hover:bg-black/5 transition-colors bg-paper dark:bg-[#1a1a1a] dark:hover:bg-white/5 border-b border-ink/10 dark:border-darkink/10 ${isToday ? 'bg-mustard/20 dark:bg-mustard/10' : ''}">`;
+                        
+                        // Dynamically loop all columns
+                        for(let i=0; i<headers.length; i++) {
+                            let cellText = row[i] || '-';
+                            let extra = '';
+                            // Highlight Raihan Aktar in red
+                            if (i > 0) {
+                                cellText = cellText.replace(/(Raihan\s*Aktar)/gi, '<span class="text-terracotta">$1</span>');
+                            }
+                            // Add "Today" badge after member name in the last non-empty column (member column)
+                            if (isToday && i === headers.length - 1) {
+                                extra = '<span class="inline-block border border-ink bg-mustard px-1 text-[7px] uppercase text-ink ml-1 align-middle">Today</span>';
+                            }
+                            const isFirst = i === 0;
+                            rowHtml += `<td class="py-1 ${isFirst ? 'px-0.5 w-6 max-w-[1.5rem] text-center text-[9px]' : 'px-1 text-[10px] md:text-sm'} font-bold border-r-2 border-ink/20 dark:border-darkink/20 last:border-0 whitespace-normal break-words max-w-[8rem]">${cellText}${extra}</td>`;
+                        }
+                        
+                        rowHtml += `</tr>`;
+                        return rowHtml;
+                    }).join('');
+
+                    if (rows.length === 0) {
+                         html += `<tr><td colspan="${headers.length}" class="p-4 italic bg-paper dark:bg-[#1a1a1a]">No bazar schedule available.</td></tr>`;
+                    }
+                    document.getElementById('bazar-list').innerHTML = html;
+                }
+
+                // 4. Mudi Bazar 
+                if (mudiData.length > 0) {
+                    _globalMudiHeaders = mudiData[0] || [];
+                    const rows = mudiData.slice(1);
+                    _globalMudi = rows; // store globally for dashboard
+
+                    document.getElementById('mudi-list').innerHTML = rows.map(row => {
+                        // Dynamically guess columns based on common patterns
+                        let itemName, qty, status;
+                        if (row.length >= 4) {
+                            itemName = row[1] || '';
+                            qty = row[2] || '';
+                            status = row[3] || '';
+                        } else {
+                            itemName = row[0] || '';
+                            qty = row[1] || '';
+                            status = row[2] || '';
+                        }
+                        
+                        if (!status.trim() && itemName.trim()) status = "Pending";
+
+                        return `
+                        <li class="p-3 px-2 md:p-4 flex justify-between items-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors bg-paper dark:bg-[#1a1a1a]">
+                            <div>
+                                <p class="font-bold text-sm md:text-lg">${itemName}</p>
+                                <p class="font-ray text-[10px] md:text-xs font-bold uppercase tracking-widest text-ink/70 dark:text-darkink/70 mt-1">${qty}</p>
+                            </div>
+                            <span class="border-2 border-ink bg-paper px-2 md:px-3 py-1 font-ray text-[10px] md:text-base font-bold tracking-widest uppercase text-ink shadow-[2px_2px_0_#1a1a1a] dark:text-darkink">${status}</span>
+                        </li>
+                    `}).join('');
+                }
+
+                // 5. Deposits
+                if (depositsData.length > 1) {
+                    const rows = depositsData.slice(1);
+                    _globalDeposits = rows; // store globally for dashboard
+
+                    document.getElementById('deposit-list').innerHTML = rows.map(row => {
+                        if (!row[0] && !row[1]) return '';
+                        return `
+                        <tr class="hover:bg-black/5 transition-colors bg-paper dark:bg-[#1a1a1a] dark:hover:bg-white/5">
+                            <td class="py-2 px-2 font-bold text-sm md:text-base whitespace-nowrap">${row[0] || ''}</td>
+                            <td class="py-2 px-2 text-right font-ray font-bold text-sm md:text-lg border-l-2 border-ink/20 dark:border-darkink/20">${row[1] || '-'}</td>
+                        </tr>
+                    `}).join('');
+                }
+
+                // 6. Notices 
+                if (noticesData.length > 1) {
+                    const filled = noticesData.slice(1).filter(row => row[0] || row[1]);
+                    if (filled.length > 0) {
+                        document.getElementById('notices-container').innerHTML = filled.map(row => {
+                            return `
+                            <div class="ray-card bg-paper p-5 md:p-8 border-l-8 border-l-terracotta relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-8 h-8 border-b-2 border-l-2 border-ink"></div>
+                                <div class="flex justify-between items-start mb-6 border-b-2 border-ink pb-4 dark:border-darkink">
+                                    <h3 class="font-ray text-2xl font-bold text-ink uppercase tracking-wider dark:text-darkink">GB Notice</h3>
+                                    <span class="bg-terracotta text-paper border-2 border-ink px-3 py-1 text-xs font-bold tracking-widest shadow-[2px_2px_0_#1a1a1a] dark:text-ink uppercase">Important</span>
+                                </div>
+                                <div class="text-base md:text-lg space-y-4 font-medium leading-relaxed whitespace-pre-line">
+                                    ${row[1] || row[0] || ''}
+                                </div>
+                                <div class="mt-8 pt-4 border-t border-ink/20 flex justify-end dark:border-darkink/20">
+                                    <p class="font-ray text-xs font-bold uppercase tracking-widest flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4"></i> ${row[0] || ''}</p>
+                                </div>
+                            </div>
+                        `}).join('');
+                    } else {
+                        document.getElementById('notices-container').innerHTML = `<p class="italic p-4 text-center">No active notices.</p>`;
+                    }
+                }
+
+                // 7. Rules 
+                if (rulesData.length > 1) {
+                    const rules = rulesData.slice(1).filter(row => row[0] && row[0].trim() !== '');
+                    const colors = ['border-mustard', 'border-terracotta', 'border-bengalblue', 'border-forest', 'border-ink dark:border-darkink'];
+                    
+                    if (rules.length > 0) {
+                        document.getElementById('rules-list').innerHTML = rules.map((row, index) => `
+                            <li class="pl-4 py-1 border-l-4 ${colors[index % colors.length]}">
+                                <span class="block text-base md:text-lg whitespace-pre-line">${row[0]}</span>
+                            </li>
+                        `).join('');
+                    }
+                }
+
+                // 8. Essential Numbers
+                if (contactsData.length > 1) {
+                    const rows = contactsData.slice(1).filter(row => row[0] || row[1]);
+                    const icons = ['home', 'droplet', 'chef-hat', 'phone', 'user'];
+                    const colors = ['bg-bengalblue', 'bg-forest', 'bg-terracotta', 'bg-mustard', 'bg-ink'];
+                    
+                    if (rows.length > 0) {
+                        document.getElementById('contacts-list').innerHTML = rows.map((row, index) => {
+                            const isLastAndOdd = index === rows.length - 1 && rows.length % 2 !== 0;
+                            const spanClasses = isLastAndOdd ? 'md:col-span-2 md:w-1/2 md:mx-auto' : '';
+                            
+                            return `
+                            <div class="ray-card p-5 flex items-center gap-5 border-l-8 ${colors[index % colors.length].replace('bg-', 'border-l-')} bg-paper group ${spanClasses}">
+                                <div class="w-14 h-14 border-2 border-ink ${colors[index % colors.length]} flex justify-center items-center shrink-0 rounded-full">
+                                    <i data-lucide="${icons[index % icons.length]}" class="w-6 h-6 text-paper"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-ray text-xl font-bold uppercase tracking-wide">${row[0] || ''}</h3>
+                                    <p class="italic text-sm text-ink/80 dark:text-darkink/80 border-b border-ink/20 pb-1 mb-1">${row[1] || ''}</p>
+                                    <a href="tel:${(row[2] || '').replace(/\s+/g, '')}" class="font-bold text-lg hover:underline decoration-2">${row[2] || ''}</a>
+                                </div>
+                            </div>
+                        `}).join('');
+                    }
+                }
+
+                // 9. Rice, Gas & Wifi 
+                if (riceGasData && riceGasData.length > 1) {
+                    const rows = riceGasData.slice(1);
+                    document.getElementById('rice-gas-list').innerHTML = rows.map((row, i) => {
+                        let col1 = row[0] || '';
+                        let col2 = row[1] || '';
+                        let col3 = row[2] || '';
+                        let col4 = row[3] || '';
+                        
+                        return `
+                        <tr class="hover:bg-black/5 transition-colors bg-paper dark:bg-[#1a1a1a] dark:hover:bg-white/5">
+                            <td class="py-3 px-4 font-bold whitespace-nowrap">${col1}</td>
+                            <td class="py-3 px-4 border-l-2 border-ink/20 dark:border-darkink/20">${col2}</td>
+                            ${col3 ? `<td class="py-3 px-4 border-l-2 border-ink/20 dark:border-darkink/20 font-ray font-bold">${col3}</td>` : ''}
+                            ${col4 ? `<td class="py-3 px-4 border-l-2 border-ink/20 dark:border-darkink/20 font-ray font-bold">${col4}</td>` : ''}
+                        </tr>
+                        `;
+                    }).join('');
+                } else if (riceGasData && riceGasData.length === 1) {
+                    document.getElementById('rice-gas-list').innerHTML = `<tr><td class="p-4 italic">No recent records.</td></tr>`;
+                }
+
+                // 10. Fines
+                if (finesData && finesData.length > 0) {
+                    const headers = finesData[0];
+                    const rows = finesData.slice(1);
+                    
+                    let html = `<tr class="bg-terracotta text-paper border-b-2 border-ink dark:border-darkink">`;
+                    headers.forEach(h => {
+                        html += `<th class="py-2 px-3 font-ray font-bold uppercase tracking-wider text-left border-r-2 border-paper/20 last:border-0 whitespace-nowrap">${h || ''}</th>`;
+                    });
+                    html += `</tr>`;
+
+                    html += rows.map(row => {
+                        let rowHtml = `<tr class="hover:bg-black/5 transition-colors bg-paper dark:bg-[#1a1a1a] dark:hover:bg-white/5 border-b border-ink/10 dark:border-darkink/10">`;
+                        for(let i=0; i<headers.length; i++) {
+                            const isLast = i === headers.length - 1;
+                            const textClass = isLast ? 'font-ray font-bold text-lg text-terracotta whitespace-nowrap text-right' : 'font-bold break-words';
+                            rowHtml += `<td class="py-3 px-3 ${textClass} border-r-2 border-ink/20 dark:border-darkink/20 last:border-0">${row[i] || '-'}</td>`;
+                        }
+                        rowHtml += `</tr>`;
+                        return rowHtml;
+                    }).join('');
+
+                    if (rows.length === 0) {
+                         html += `<tr><td colspan="${headers.length}" class="p-4 italic bg-paper dark:bg-[#1a1a1a]">No fines assigned.</td></tr>`;
+                    }
+                    document.getElementById('fines-list').innerHTML = html;
+                }
+
+                // If user selection, dashboard, or CS Dashboard is active, re-render them with new data
+                if (document.getElementById('login').classList.contains('active')) {
+                    renderLoginSelection();
+                }
+                if (document.getElementById('member-dashboard').classList.contains('active')) {
+                    renderMemberDashboard();
+                }
+                if (document.getElementById('cs-dashboard').classList.contains('active')) {
+                    if(!document.getElementById('cs-tab-count').classList.contains('hidden')) renderMealCountTable();
+                    if(!document.getElementById('cs-tab-update').classList.contains('hidden')) renderMealUpdateView();
+                }
+
+                // Re-initialize icons for newly added DOM elements
+                lucide.createIcons(); 
+
+            } catch (error) {
+                console.error("Critical error in loadLiveGoogleSheetsData loop:", error);
+            }
+        }
+
+        window.onload = () => {
+            renderFallbackMockData();
+
+            // Apply saved theme
+            const savedTheme = localStorage.getItem('tm_theme');
+            if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+            updateThemeUI(document.documentElement.classList.contains('dark'));
+
+            // Apply saved loading screen pref
+            const loadingOn = localStorage.getItem('tm_loading') !== 'off';
+            updateLoadingUI(loadingOn);
+
+            if (loadingOn) {
+                playZoomSound();
+                // Auto-dismiss the initial app loading animation screen
+                setTimeout(() => {
+                    closeAnimation();
+                }, 1800);
+            } else {
+                // Skip animation immediately
+                const modal = document.getElementById('build-animation');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            // Fetch live data securely
+            loadLiveGoogleSheetsData();
+        };
+
     </script>
 </body>
 </html>
